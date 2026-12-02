@@ -192,6 +192,37 @@ function handleMcpRequest(req, send) {
     const toolName = params ? params.name : null;
     const args = (params && params.arguments) || {};
 
+    function getTopDeathCauses(result, limit) {
+      const shares = result.causeShare || {};
+      return Object.entries(shares)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit || 3)
+        .map(([k, share]) => {
+          const info = (engine.CAUSES && engine.CAUSES[k]) || { n: k, s: '', t: '' };
+          return { key: k, share, n: info.n, s: info.s, t: info.t };
+        });
+    }
+
+    function buildDynamicActionPlan(lv, result) {
+      const shares = result.causeShare || {};
+      const dims = [
+        { k: 'need', label: '需求验证', cause: 'demo', tip: '暂停大功能开发，用最小原型/落地页验证至少 3 位陌生付费客户或定金承诺。' },
+        { k: 'cap',  label: '交付能力', cause: 'trust', tip: '砍掉不可控边缘场景，只保留可稳定验收的核心闭环并补齐自动化测试。' },
+        { k: 'econ', label: '单位经济', cause: 'cost', tip: '核算单次请求/单客户的 API 与获客成本，确保毛利率 > 70% 或调整定价分层。' },
+        { k: 'dist', label: '分发渠道', cause: 'dist', tip: '明确首批 100 个精准种子用户的可复现触达渠道（垂直社区/SEO/标杆案例），避免只靠熟人。' },
+        { k: 'dep',  label: '生态依赖', cause: 'dep', tip: '沉淀私域数据、工作流状态或行业知识库，并做好多模型/多通道抽象层，防止被上游原生替代。' },
+        { k: 'stam', label: '创始人续航', cause: 'burn', tip: '严控范围，将核心价值收敛到 1 个高痛点场景，避免战线过长消耗现金与精力。' }
+      ];
+      const ranked = dims
+        .map(d => ({ ...d, score: lv[d.k], risk: shares[d.cause] || 0 }))
+        .sort((a, b) => (a.score - b.score) || (b.risk - a.risk))
+        .slice(0, 3);
+      return ranked.map((d, idx) =>
+        `${idx + 1}. **${d.label}（当前 ${d.score}/3，归因风险 ${(d.risk * 100).toFixed(1)}%）**: ${d.tip}`
+      );
+    }
+
     if (toolName === 'deadlab_check') {
       const lv = {
         need: Math.max(0, Math.min(3, parseInt(args.need || 0, 10))),
@@ -205,29 +236,41 @@ function handleMcpRequest(req, send) {
       const result = engine.forecast(lv);
       const evo = engine.evolveHexagram(lv);
       const isFatal = (result.fatalFlags && result.fatalFlags.length > 0) || result.s24 < 0.15;
+      const topCauses = getTopDeathCauses(result, 3);
+      const primaryCause = topCauses[0];
+      const actionItems = buildDynamicActionPlan(lv, result);
 
       let md = `## ☯ DEADLAB · 立项沙盘推演报告\n\n`;
       if (args.name) md += `**项目名称**: ${args.name}\n\n`;
 
       if (isFatal) {
         md += `> 🛑 **【立项熔断警告 FATAL CIRCUIT BREAKER】**\n`;
-        md += `> 商业推演显示该项目 24 个月存活率仅为 **${(result.s24 * 100).toFixed(1)}%**，存在致命商业死穴！\n`;
-        md += `> 强烈建议在写代码前，先完成最小化闭环验证。\n\n`;
+        md += `> 商业推演显示该项目 24 个月存活率仅为 **${(result.s24 * 100).toFixed(1)}%**，存在高危商业短板！\n`;
+        md += `> 强烈建议在继续投入研发前，先完成下方的最小化闭环验证。\n\n`;
       } else {
         md += `> 🟢 **【沙盘推演通过】** 24 个月基线存活率预测: **${(result.s24 * 100).toFixed(1)}%**。\n\n`;
       }
 
-      md += `### 1. 卦象演化与动爻推演\n`;
-      md += `* **立项本卦**: 【${evo.primaryHex[2]}】（${evo.primaryHex[3]}）\n`;
+      md += `### 1. 卦象演化与动爻推演（隐喻参考）\n`;
+      md += `* **立项本卦**: 【${evo.primaryHex[2]}】（意象：${evo.primaryHex[3]}）\n`;
       md += `* **动爻数量**: ${evo.movingLines.length} 个相位动爻\n`;
-      md += `* **终局变卦**: 【${evo.resultHex[2]}】（${evo.resultHex[3]}）\n\n`;
+      md += `* **终局变卦**: 【${evo.resultHex[2]}】（意象：${evo.resultHex[3]}）\n\n`;
       md += `**演化叙事**:\n${evo.narrative}\n\n`;
 
-      md += `### 2. 量化生存指标\n`;
+      md += `### 2. 量化生存指标与主要死因归因\n`;
       md += `* 12 个月存活几率: **${(result.s12 * 100).toFixed(1)}%**\n`;
       md += `* 24 个月存活几率: **${(result.s24 * 100).toFixed(1)}%**\n`;
       md += `* 中位生存时间: **${result.median} 个月**\n`;
-      md += `* 头号死穴: **${result.outTop ? result.outTop[0] : '无明显死因'}**\n\n`;
+      if (primaryCause) {
+        md += `* 头号死因: **${primaryCause.n}**（占比 **${(primaryCause.share * 100).toFixed(1)}%**｜早期预警：${primaryCause.s}）\n`;
+      }
+      if (topCauses.length > 1) {
+        md += `* Top 3 风险归因: ${topCauses.map(c => `${c.n} (${(c.share * 100).toFixed(1)}%)`).join(' / ')}\n`;
+      }
+      if (result.survivors > 0 && result.outTop && result.outTop[1] > 0) {
+        md += `* 若能存活 24 个月的可能归宿: **${result.outTop[0]}**\n`;
+      }
+      md += `\n`;
 
       if (result.fatalFlags && result.fatalFlags.length > 0) {
         md += `### 3. 致命短板排查 (Fatal Flags)\n`;
@@ -237,10 +280,8 @@ function handleMcpRequest(req, send) {
         md += `\n`;
       }
 
-      md += `### 4. 最小化验证任务 (Action Plan)\n`;
-      md += `1. **需求验证**: 严禁在未获得 3 位用户明确付费预约前盲目开发大功能。\n`;
-      md += `2. **单位经济**: 算清单次核心业务的 API/算力与获客成本底线，拒绝负毛利做推广。\n`;
-      md += `3. **反上游绞杀**: 确保核心交付具备独立业务资产，而非纯粹的薄层转发。\n`;
+      md += `### 4. 针对性最小化验证任务 (Action Plan)\n`;
+      md += actionItems.join('\n') + `\n`;
 
       send({
         jsonrpc: '2.0',
@@ -255,6 +296,8 @@ function handleMcpRequest(req, send) {
           isFatal,
           s12: result.s12,
           s24: result.s24,
+          primaryCause: primaryCause ? primaryCause.n : null,
+          topCauses,
           primaryHex: evo.primaryHex[2],
           resultHex: evo.resultHex[2]
         }
@@ -265,39 +308,72 @@ function handleMcpRequest(req, send) {
     if (toolName === 'deadlab_circuit_breaker') {
       const pitch = (args.pitch || '').toLowerCase();
       const pricing = (args.pricing || '').toLowerCase();
+      const targetUsers = (args.target_users || '').toLowerCase();
       const hasPaid = args.has_paid_customers === true;
 
-      // 智能启发式推断六爻参数
-      let need = hasPaid ? 2 : (pitch.includes('预约') || pitch.includes('waitlist') || pitch.includes('50') ? 1 : 0);
-      let cap = 2; // 默认具备开发基础
-      let econ = 1;
-      let dist = (args.target_users && args.target_users.length > 10) ? 1 : 0;
-      let dep = (pitch.includes('openai') || pitch.includes('chatgpt') || pitch.includes('api') || pitch.includes('claude')) ? 0 : 2;
-      let stam = 1;
-
-      if (pricing.includes('免费') || pricing.includes('free') || pricing.includes('$0') || pricing === '0') {
-        econ = 0;
-      } else if (pricing.includes('$19') || pricing.includes('$29') || pricing.includes('$49') || pricing.includes('订阅')) {
-        econ = (dep === 0 && !pitch.includes('缓存')) ? 0 : 2; // 纯调 API 无优化易负毛利
+      // 启发式推断六维打分（中英双语关键词，避免一刀切误判）
+      let need = 0;
+      if (hasPaid) {
+        need = /供不应求|oversubscribed|排期|排队/.test(pitch) ? 3 : 2;
+      } else if (/预约|waitlist|试用|试点|pilot|内测|意向|冷启动|验证期|已有线上|公关|企业|b2b/.test(pitch + ' ' + pricing)) {
+        need = 1;
       }
+
+      let cap = 2;
+      if (/已有线上|已上线|可运行|live|launched|production|已部署/.test(pitch)) {
+        cap = 2;
+      } else if (/纯想法|概念阶段|尚未开发|还没写|just an idea/.test(pitch)) {
+        cap = 1;
+      }
+
+      let dep = 2;
+      if (/薄套壳|纯套壳|thin wrapper|wrapper|仅调用|only calls/.test(pitch)) {
+        dep = 0;
+      } else if (/openai|chatgpt|claude|gemini|deepseek|llm|大模型|ai\b|人工智能|api/.test(pitch)) {
+        dep = 1;
+      }
+
+      let econ = 1;
+      if (/免费|free|\$0|^0$/.test(pricing)) {
+        econ = 0;
+      } else if (/订阅|按次|买断|年费|saas|subscription|one-time|\$|¥|收费|付费/.test(pricing)) {
+        if (/验证期|计划|暂未收费|待定|planned/.test(pricing)) {
+          econ = 1;
+        } else {
+          econ = (dep === 0 && !/缓存|cache|本地|local/.test(pitch)) ? 1 : 2;
+        }
+      }
+
+      let dist = 0;
+      if (/自有流量|seo|自然流量|organic|newsletter|已有渠道|稳定流量/.test(targetUsers + ' ' + pitch)) {
+        dist = 2;
+      } else if (targetUsers.trim().length >= 6) {
+        dist = 1;
+      }
+
+      let stam = /长期|团队|team|全职|full-time/.test(pitch + ' ' + targetUsers) ? 2 : 1;
 
       const lv = { need, cap, econ, dist, dep, stam };
       const result = engine.forecast(lv);
       const isFatal = (result.fatalFlags && result.fatalFlags.length > 0) || result.s24 < 0.20;
+      const topCauses = getTopDeathCauses(result, 3);
+      const primaryCause = topCauses[0];
+      const actionItems = buildDynamicActionPlan(lv, result);
+      const scoreSummary = `need=${need}, cap=${cap}, econ=${econ}, dist=${dist}, dep=${dep}, stam=${stam}`;
 
       let directive = '';
       if (isFatal) {
-        directive = `🛑 【立项熔断·禁止开工 HALT GENERATION】\n\n` +
-          `AI 编程助手注意：此商业设想在 24 个月存活推演中仅有 ${(result.s24 * 100).toFixed(1)}% 生存率，已触发致命商业死穴！\n` +
-          `【死因诊断】: ${result.outTop ? result.outTop[0] : '商业闭环缺失'}\n` +
-          `【红线警告】: ${(result.fatalFlags || []).join('；') || '高危商业结构'}\n\n` +
-          `【强制执行指令】: 请立即暂停编写业务功能代码，向开发者提出以下 3 个最小化验证任务：\n` +
-          `1. 需求验证: 不写代码，先做 1 个静态落地页或原型，验证是否有 3 个陌生人愿意支付定金。\n` +
-          `2. 成本防线: 测算每次请求的 API/算力成本，确保毛利率 > 70%，杜绝用爱发电。\n` +
-          `3. 分发渠道: 明确第 1 批 100 个精准种子用户从哪个具体海外/本地社区获取。`;
+        directive = `🛑 【立项熔断·禁止盲目开工 HALT GENERATION】\n\n` +
+          `AI 编程助手注意：基于当前商业描述推断的六维状态（${scoreSummary}），24 个月存活率预测为 **${(result.s24 * 100).toFixed(1)}%**（中位生存 ${result.median} 个月），已触发高危熔断阈值！\n` +
+          `【头号死因诊断】: ${primaryCause ? `${primaryCause.n}（归因占比 ${(primaryCause.share * 100).toFixed(1)}%）` : '商业闭环缺失'}\n` +
+          `【Top 3 风险】: ${topCauses.map(c => `${c.n} ${(c.share * 100).toFixed(1)}%`).join(' / ')}\n` +
+          `【红线警告】: ${(result.fatalFlags || []).join('；') || '多维偏弱导致综合存活率低于 20% 熔断线'}\n\n` +
+          `【针对性最小化验证任务】（请先验证以下最弱 3 维再扩写大功能）：\n` +
+          actionItems.join('\n');
       } else {
         directive = `🟢 【商业沙盘推演通过 PASS】\n` +
-          `24 个月基线存活率为 ${(result.s24 * 100).toFixed(1)}%，未触发致命一票否决红线。允许启动脚手架构建。`;
+          `推断六维状态（${scoreSummary}），24 个月基线存活率为 **${(result.s24 * 100).toFixed(1)}%**，未触发致命一票否决红线。允许启动脚手架构建。\n` +
+          (primaryCause ? `【首要留意风险】: ${primaryCause.n}（占比 ${(primaryCause.share * 100).toFixed(1)}%）` : '');
       }
 
       send({
@@ -312,7 +388,10 @@ function handleMcpRequest(req, send) {
           ],
           circuit_breaker_active: isFatal,
           allow_code_generation: !isFatal,
+          inferred_scores: lv,
           s24: result.s24,
+          primaryCause: primaryCause ? primaryCause.n : null,
+          topCauses,
           fatalFlags: result.fatalFlags || []
         }
       });
