@@ -139,31 +139,45 @@ function handleMcpRequest(req, send) {
         tools: [
           {
             name: 'deadlab_check',
-            description: '【程序员逆天卦·商业立项熔断器】在生成代码或立项前，对 6 个核心维度（需求、交付、经济、分发、依赖、续航）进行动爻与变卦推演，预测 12/24 个月存活率，并在触发死穴时输出熔断警告和 3 条最小化避坑任务。',
+            description: 'Pre-mortem startup simulator & commercial circuit breaker. Evaluates a software or AI project across 6 scored dimensions (demand, delivery capability, unit economics, distribution, platform dependency, founder stamina) to forecast 12- and 24-month survival probability, detect fatal business risks, and return 3 concrete de-risking validation tasks before writing code. (商业立项沙盘推演与熔断器)',
+            annotations: {
+              readOnlyHint: true,
+              destructiveHint: false,
+              idempotentHint: true,
+              openWorldHint: false
+            },
             inputSchema: {
               type: 'object',
+              additionalProperties: false,
               properties: {
-                name: { type: 'string', description: '项目名称或主要创意（可选）' },
-                need: { type: 'integer', minimum: 0, maximum: 3, description: '需求验证度 (0自嗨, 1有人问, 2有人付钱, 3供不应求)' },
-                cap: { type: 'integer', minimum: 0, maximum: 3, description: '交付能力 (0做不出, 1能跑常错, 2基本可信, 3稳定可用)' },
-                econ: { type: 'integer', minimum: 0, maximum: 3, description: '单位经济 (0越用越亏, 1勉强持平, 2有毛利, 3很赚)' },
-                dist: { type: 'integer', minimum: 0, maximum: 3, description: '分发渠道 (0没入口, 1几个熟人, 2稳定流量, 3自己会涨)' },
-                dep: { type: 'integer', minimum: 0, maximum: 3, description: '生态依赖 (0全靠上游, 1单点依赖, 2有备选, 3自主)' },
-                stam: { type: 'integer', minimum: 0, maximum: 3, description: '创始人续航 (0快撑不住, 1还能半年, 2能撑两年, 3长期主义)' }
+                name: { type: 'string', description: 'Optional project name or short idea summary (e.g. "AI Invoice Parser"). (可选项目名称)' },
+                need: { type: 'integer', minimum: 0, maximum: 3, description: 'Demand validation score (0-3): 0 = unvalidated assumption, 1 = inquiries/waitlist, 2 = paying strangers, 3 = organic pull exceeding capacity. (需求验证度)' },
+                cap: { type: 'integer', minimum: 0, maximum: 3, description: 'Delivery capability score (0-3): 0 = cannot build reliably, 1 = prototype with frequent errors, 2 = dependable MVP, 3 = production-grade stability. (交付能力)' },
+                econ: { type: 'integer', minimum: 0, maximum: 3, description: 'Unit economics score (0-3): 0 = negative margin / loses money per user, 1 = break-even, 2 = healthy gross margin, 3 = high-margin profitable. (单位经济)' },
+                dist: { type: 'integer', minimum: 0, maximum: 3, description: 'Distribution channel score (0-3): 0 = no audience or channel, 1 = small personal network, 2 = repeatable acquisition channel, 3 = self-compounding growth. (分发渠道)' },
+                dep: { type: 'integer', minimum: 0, maximum: 3, description: 'Platform/upstream dependency score (0-3): 0 = thin wrapper dependent on one upstream API/platform, 1 = single-point dependency, 2 = multi-vendor fallback, 3 = independent core asset. (生态依赖)' },
+                stam: { type: 'integer', minimum: 0, maximum: 3, description: 'Founder stamina & runway score (0-3): 0 = near burnout / <3 months runway, 1 = ~6 months runway, 2 = ~2 years runway, 3 = sustainable long-term commitment. (创始人续航)' }
               },
               required: ['need', 'cap', 'econ', 'dist', 'dep', 'stam']
             }
           },
           {
             name: 'deadlab_circuit_breaker',
-            description: '【立项熔断拦截器·快速模式】接受项目文字描述或粗略假设，快速判定是否具备编写代码的商业可行性。若存在自嗨伪需求或负毛利，返回拦截指令与最小化避坑任务。',
+            description: 'Fast commercial circuit breaker for AI coding agents. Takes a plain-text project pitch and optional pricing/audience context, heuristically infers risk scores, and returns a pass or halt-generation directive with 3 minimal validation tasks when fatal flaws (unvalidated demand, negative margin, thin API wrapper) are detected. (立项熔断拦截器·快速模式)',
+            annotations: {
+              readOnlyHint: true,
+              destructiveHint: false,
+              idempotentHint: true,
+              openWorldHint: false
+            },
             inputSchema: {
               type: 'object',
+              additionalProperties: false,
               properties: {
-                pitch: { type: 'string', description: '项目商业描述、功能规划或落地页文案' },
-                pricing: { type: 'string', description: '定价模式（例如：免费、订阅 $19/月、买断 $49）' },
-                target_users: { type: 'string', description: '目标用户群体与获客渠道' },
-                has_paid_customers: { type: 'boolean', description: '是否已有陌生真实付款用户' }
+                pitch: { type: 'string', description: 'Plain-text description of the project idea, planned features, or landing page pitch. (项目商业描述或功能规划)' },
+                pricing: { type: 'string', description: 'Optional pricing model (e.g. "free", "$19/mo subscription", "$49 one-time"). (定价模式)' },
+                target_users: { type: 'string', description: 'Optional target customer segment and planned acquisition channel. (目标用户与获客渠道)' },
+                has_paid_customers: { type: 'boolean', description: 'Whether strangers have already paid real money for this product or pre-order (default: false). (是否已有陌生真实付款用户)' }
               },
               required: ['pitch']
             }
