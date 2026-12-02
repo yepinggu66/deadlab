@@ -1301,7 +1301,7 @@ footer .footer-seal {
       <!-- 二维码与支付卡片容器 -->
       <div style="background:#FAF8F3;border:1px solid rgba(26,28,33,.12);border-radius:12px;padding:12px;text-align:center">
         <div id="payQrBox" style="margin-bottom:8px">
-          <img id="payQrImg" src="assets/pay_wx.png" alt="收款码" style="width:150px;height:150px;object-fit:contain;margin:0 auto;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:#FFF;display:block">
+          <img id="payQrImg" data-src="assets/pay_wx.png" alt="收款码" loading="lazy" style="width:150px;height:150px;object-fit:contain;margin:0 auto;border-radius:8px;border:1px solid rgba(0,0,0,.08);background:#FFF;display:block">
         </div>
         <div id="payPaypalBox" style="display:none;padding:12px 6px">
           <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:4px">PayPal 国际极速通道 · $4.99 USD</div>
@@ -1478,6 +1478,10 @@ function updateLicenseStateUI() {
 function openPaywallModal() {
   $("paywallModal").classList.remove("hidden");
   $("licenseErrorMsg").textContent = "";
+  const qrImg = $("payQrImg");
+  if (qrImg && !qrImg.getAttribute("src")) {
+    qrImg.src = qrImg.dataset.src || "assets/pay_wx.png";
+  }
 }
 
 function closePaywallModal() {
