@@ -615,7 +615,7 @@ footer .footer-seal {
 .daily .d-m{font-family:var(--mono); font-size:38px; color:var(--gold); letter-spacing:-.03em}
 .daily .d-c{font-size:12.5px; color:var(--dim); margin-top:6px}
 
-.price{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
+.price{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:18px}
 @media(max-width:820px){.price{grid-template-columns:1fr}}
 .pv{border:1px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:8px; background:#FFF; box-shadow:0 4px 14px rgba(0,0,0,.02)}
 .pv.hot{border-color:var(--gold); background:#FFFDF8; box-shadow:0 8px 24px rgba(166,124,46,.1)}
@@ -877,6 +877,14 @@ footer .footer-seal {
 .band b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#8A3B2A;font-size:13px}
 .pending-card{border-style:dashed}
 .pending-card .sec h2{color:#8A8378}
+.paywall-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.paywall-plan{border:1px solid rgba(26,28,33,.14);border-radius:12px;padding:12px 14px;cursor:pointer;background:#FAF8F3;transition:.15s}
+.paywall-plan.active{border-color:var(--red);background:#FFF6F5;box-shadow:0 0 0 2px rgba(195,39,43,.08)}
+.paywall-plan .pp-k{font-size:12px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:6px}
+.paywall-plan .pp-v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;color:var(--red);margin:4px 0 2px;letter-spacing:-.02em}
+.paywall-plan .pp-d{font-size:11px;color:var(--dim);line-height:1.6}
+.paywall-plan .pp-badge{font-size:9px;font-weight:700;color:#FFF;background:var(--red);border-radius:4px;padding:1px 5px}
+@media(max-width:520px){.paywall-plans{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -896,6 +904,7 @@ footer .footer-seal {
       <a class="cases-link" href="team.html" data-i18n="nav.team">团队</a>
       <a class="cases-link" href="compare.html" data-i18n="nav.compare">对比</a>
       <a class="cases-link" href="javascript:void(0)" onclick="DL_I18N.setLang(DL_I18N.lang==='zh'?'en':'zh')" style="border:1px solid var(--line-gold);padding:4px 10px;border-radius:6px;color:var(--gold-light);font-weight:600;display:none!important" id="langSwitchBtn">🌐 <span data-i18n="nav.lang_switch">EN</span></a>
+      <span class="license-badge free" id="licenseBadge" title="点击查看授权与升级" onclick="openPaywallModal()" style="cursor:pointer">免费试看版</span>
       <div class="tag">PRE-MORTEM · v2.0</div>
     </div>
   </div>
@@ -1103,7 +1112,7 @@ footer .footer-seal {
           24 个月真实存活曲线、动爻变卦因果剧本与避坑锦囊属于独家量化风控资产。
         </div>
         <button class="primary" style="width:auto;padding:12px 28px;margin:0 auto" onclick="openPaywallModal()">
-          解锁完整商业推演 (¥9.9 终身) →
+          解锁完整商业推演 · ¥9.9 起 →
         </button>
       </div>
     </div>
@@ -1234,14 +1243,17 @@ footer .footer-seal {
   <!-- 09 -->
   <section class="card">
     <div class="sec"><span class="n">09</span><h2>PRICING</h2><em>定价</em><span class="rule"></span></div>
-    <p class="desc">先卖单次，再谈订阅。¥9.9 不是收入，是一道测试题：有没有人愿意为一份报告掏钱。</p>
+    <p class="desc">先卖单次，再谈年费。¥9.9 不是收入，是一道测试题：有没有人愿意为一份报告掏钱。</p>
     <div class="price">
       <div class="pv"><div class="k">FREE</div><div class="v">¥0</div>
-        <div class="d">沙盘、案例库、三票否决、今日一卦、分享卡</div>
+        <div class="d">沙盘、区间、案例库、三票否决、今日一卦、分享卡</div>
         <a class="pbtn" href="#top">现在就玩</a></div>
       <div class="pv hot"><div class="k">REPORT · 单次</div><div class="v">¥9.9</div>
-        <div class="d">一页纸 PDF：一句话判词 + 六爻 + 死法清单 + 命门</div>
-        <a class="pbtn" href="report.html">看样例 / 解锁</a></div>
+        <div class="d">这一份完整推演 + 导出 PDF，7 天内有效</div>
+        <a class="pbtn" href="javascript:openPaywallModal()">立即解锁</a></div>
+      <div class="pv"><div class="k">ANNUAL · 年费</div><div class="v">¥99</div>
+        <div class="d">全年无限推演 + 项目档案 + 校准追踪</div>
+        <a class="pbtn" href="javascript:openPaywallModal()">开通年费</a></div>
       <div class="pv"><div class="k">WORKSHOP · 团队</div><div class="v">¥1999</div>
         <div class="d">2 小时线上工作坊，3–6 人，含团队分歧图与交付报告</div>
         <a class="pbtn" href="team.html">先看团队模式</a></div>
@@ -1279,9 +1291,17 @@ footer .footer-seal {
       为保护本引擎独家 150 样本校准模型与《易经》动爻状态机知识产权，<strong>深度死因推演、24 个月存活曲线与避坑锦囊</strong>需付费激活后解锁。
     </p>
 
-    <div class="paywall-pricing">
-      <div class="paywall-price-badge">限时特惠</div>
-      <div class="paywall-price-val">¥ 9.9 <span>/ 终身无限次推演</span></div>
+    <div class="paywall-plans" id="paywallPlans">
+      <div class="paywall-plan active" data-plan="report" onclick="selectPlan('report')">
+        <div class="pp-k">单次报告</div>
+        <div class="pp-v">¥9.9</div>
+        <div class="pp-d">这一份完整推演 + 导出 PDF，7 天内有效</div>
+      </div>
+      <div class="paywall-plan" data-plan="annual" onclick="selectPlan('annual')">
+        <div class="pp-k">年度会员 <span class="pp-badge">推荐</span></div>
+        <div class="pp-v">¥99</div>
+        <div class="pp-d">全年无限推演 + 项目档案 + 校准追踪</div>
+      </div>
     </div>
 
     <!-- 激活码输入区域 -->
@@ -1467,14 +1487,38 @@ function verdictOf(r){
 }
 
 // 商业付费与门禁逻辑
+const PLAN_META = {
+  report: { wx: '🟢 微信支付 (¥9.9)', ali: '🔵 支付宝 (¥9.9)', paypal: '🌐 PayPal ($4.99)', href: 'https://paypal.me/pinggu80/4.99USD', label: 'PayPal 国际极速通道 · $4.99 USD' },
+  annual: { wx: '🟢 微信支付 (¥99)',  ali: '🔵 支付宝 (¥99)',  paypal: '🌐 PayPal ($13.99)', href: 'https://paypal.me/pinggu80/13.99USD', label: 'PayPal 国际极速通道 · $13.99 USD' }
+};
+function selectPlan(plan){
+  window.DL_PAY_PLAN = plan;
+  document.querySelectorAll('.paywall-plan').forEach(el=>{
+    el.classList.toggle('active', el.dataset.plan === plan);
+  });
+  const m = PLAN_META[plan] || PLAN_META.report;
+  const wx = $('payTabWx'), ali = $('payTabAli'), pp = $('payTabPaypal');
+  if (wx) wx.textContent = m.wx;
+  if (ali) ali.textContent = m.ali;
+  if (pp) pp.textContent = m.paypal;
+  const link = document.querySelector('#payPaypalBox a');
+  if (link) link.href = m.href;
+  const lab = document.querySelector('#payPaypalBox div');
+  if (lab) lab.textContent = m.label;
+}
 function updateLicenseStateUI() {
   const isPro = DEADLAB_LICENSE.isLicensed();
+  const pass = DEADLAB_LICENSE.isReportPass ? DEADLAB_LICENSE.isReportPass() : false;
+  const lic = DEADLAB_LICENSE.getLicense ? DEADLAB_LICENSE.getLicense() : null;
   const badge = $("licenseBadge");
   const overlay = $("paywallOverlay");
-  
+
   if (badge) {
     if (isPro) {
-      badge.textContent = "已激活商业版";
+      badge.textContent = (lic && lic.tier === "annual") ? "年度会员" : "商业版已激活";
+      badge.className = "license-badge pro";
+    } else if (pass) {
+      badge.textContent = "单次报告 · 剩 " + DEADLAB_LICENSE.reportPassLeftDays() + " 天";
       badge.className = "license-badge pro";
     } else {
       badge.textContent = "免费试看版";
@@ -1483,11 +1527,10 @@ function updateLicenseStateUI() {
   }
 
   if (overlay) {
-    // 若未授权，显示遮罩锁定核心深度推演
-    if (!isPro) {
-      overlay.classList.remove("hidden");
-    } else {
+    if (isPro || pass) {
       overlay.classList.add("hidden");
+    } else {
+      overlay.classList.remove("hidden");
     }
   }
 }
@@ -1509,13 +1552,17 @@ function submitLicenseActivation() {
   const code = $("licenseCodeInput").value.trim();
   const res = DEADLAB_LICENSE.verifyCode(code);
   if (res.valid) {
-    DEADLAB_LICENSE.activateLicense(res.token);
+    if (res.tier === 'report') {
+      DEADLAB_LICENSE.activateReportPass();
+    } else {
+      DEADLAB_LICENSE.activateLicense(res.token, res.tier);
+    }
     $("licenseErrorMsg").style.color = "var(--green)";
     $("licenseErrorMsg").textContent = "✔ " + res.message;
     setTimeout(() => {
       closePaywallModal();
       updateLicenseStateUI();
-      showToast("🎉 商业版已成功激活！已解锁 24 个月全量推演模型。");
+      showToast("🎉 " + res.message);
     }, 400);
   } else {
     $("licenseErrorMsg").style.color = "var(--red)";
@@ -2253,6 +2300,9 @@ if(DEMO){
     if(location.search.indexOf("card")>=0) setTimeout(makeCard, 1200);
     // demo 预览：跳过付费遮罩，方便看完整版式
     setTimeout(()=>{ const o=$("paywallOverlay"); if(o) o.classList.add("hidden"); }, 600);
+    if(location.search.indexOf("pay")>=0) setTimeout(openPaywallModal, 800);
+    const _pc = new URLSearchParams(location.search).get("code");
+    if(_pc) setTimeout(()=>{ const el=$("licenseCodeInput"); if(el){ el.value=_pc; submitLicenseActivation(); } }, 900);
   }, 150);
 }
 
