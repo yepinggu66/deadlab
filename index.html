@@ -76,12 +76,12 @@ body::before{
 .shell{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 24px 80px}
 
 /* top */
-.top{display:flex; align-items:center; justify-content:space-between; padding:22px 0; border-bottom:1px solid var(--line); gap:16px}
-.logo{display:flex; align-items:center; gap:12px; font-size:18px; color:var(--txt); text-decoration:none; font-family:var(--serif)}
+.top{display:flex; align-items:center; justify-content:space-between; padding:22px 0; border-bottom:1px solid var(--line); gap:16px; flex-wrap:wrap; row-gap:10px}
+.logo{display:flex; align-items:center; gap:12px; font-size:18px; color:var(--txt); text-decoration:none; font-family:var(--serif); flex:0 0 auto}
 .logo .seal{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; background:var(--red); color:#FFF; border-radius:4px; font-size:13px; font-weight:700; font-family:var(--serif); box-shadow:0 2px 8px rgba(195,39,43,.3)}
-.logo .name{font-weight:600; letter-spacing:.03em; color:var(--txt)}
+.logo .name{font-weight:600; letter-spacing:.03em; color:var(--txt); white-space:nowrap}
 .logo .cn{font-family:var(--mono); font-size:12px; letter-spacing:.18em; color:var(--gold); border-left:1px solid var(--line); padding-left:12px}
-.top-right{display:flex; align-items:center; gap:10px}
+.top-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; row-gap:8px}
 .tag{font-family:var(--mono); font-size:11.8px; letter-spacing:.16em; color:var(--gold); border:1px solid var(--line); padding:5px 10px; border-radius:6px; white-space:nowrap; background:rgba(255,255,255,.6)}
 a.cases-link{font-family:var(--serif); font-size:12.5px; letter-spacing:.08em; color:var(--dim); text-decoration:none; border:1px solid var(--line); padding:6px 12px; border-radius:6px; white-space:nowrap; transition:.18s; background:#FFF; box-shadow:0 1px 4px rgba(0,0,0,.03)}
 a.cases-link:hover{color:var(--txt); border-color:var(--gold); box-shadow:0 2px 8px rgba(166,124,46,.15)}
@@ -555,6 +555,7 @@ footer .footer-seal {
   padding: 3px 10px;
   border-radius: 6px;
   font-size: 11.5px;
+  white-space: nowrap;
   font-family: var(--serif);
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -903,6 +904,7 @@ footer .footer-seal {
       <a class="cases-link" href="cases.html" data-i18n="nav.cases">CASE FILES →</a>
       <a class="cases-link" href="team.html" data-i18n="nav.team">团队</a>
       <a class="cases-link" href="compare.html" data-i18n="nav.compare">对比</a>
+      <a class="cases-link" href="pricing.html">定价</a>
       <a class="cases-link" href="javascript:void(0)" onclick="DL_I18N.setLang(DL_I18N.lang==='zh'?'en':'zh')" style="border:1px solid var(--line-gold);padding:4px 10px;border-radius:6px;color:var(--gold-light);font-weight:600;display:none!important" id="langSwitchBtn">🌐 <span data-i18n="nav.lang_switch">EN</span></a>
       <span class="license-badge free" id="licenseBadge" title="点击查看授权与升级" onclick="openPaywallModal()" style="cursor:pointer">免费试看版</span>
       <div class="tag">PRE-MORTEM · v2.0</div>
@@ -1240,26 +1242,6 @@ footer .footer-seal {
     <div class="daily" id="daily"></div>
   </section>
 
-  <!-- 09 -->
-  <section class="card">
-    <div class="sec"><span class="n">09</span><h2>PRICING</h2><em>定价</em><span class="rule"></span></div>
-    <p class="desc">先卖单次，再谈年费。¥9.9 不是收入，是一道测试题：有没有人愿意为一份报告掏钱。</p>
-    <div class="price">
-      <div class="pv"><div class="k">FREE</div><div class="v">¥0</div>
-        <div class="d">沙盘、区间、案例库、三票否决、今日一卦、分享卡</div>
-        <a class="pbtn" href="#top">现在就玩</a></div>
-      <div class="pv hot"><div class="k">REPORT · 单次</div><div class="v">¥9.9</div>
-        <div class="d">这一份完整推演 + 导出 PDF，7 天内有效</div>
-        <a class="pbtn" href="javascript:openPaywallModal()">立即解锁</a></div>
-      <div class="pv"><div class="k">ANNUAL · 年费</div><div class="v">¥99</div>
-        <div class="d">全年无限推演 + 项目档案 + 校准追踪</div>
-        <a class="pbtn" href="javascript:openPaywallModal()">开通年费</a></div>
-      <div class="pv"><div class="k">WORKSHOP · 团队</div><div class="v">¥1999</div>
-        <div class="d">2 小时线上工作坊，3–6 人，含团队分歧图与交付报告</div>
-        <a class="pbtn" href="team.html">先看团队模式</a></div>
-    </div>
-  </section>
-
   <footer>
     <div>
       <div class="footer-brand">
@@ -1268,7 +1250,7 @@ footer .footer-seal {
       </div>
       <div class="fnav">
         <a href="index.html">沙盘</a><a href="import.html">导入</a><a href="cases.html">案例</a><a href="library.html">案例库</a>
-        <a href="team.html">团队</a><a href="compare.html">对比</a><a href="report.html">报告</a><a href="api.html">API</a>
+        <a href="team.html">团队</a><a href="compare.html">对比</a><a href="pricing.html">定价</a><a href="report.html">报告</a><a href="api.html">API</a>
       </div>
     </div>
     <div class="footer-desc">
@@ -2305,6 +2287,9 @@ if(DEMO){
     if(_pc) setTimeout(()=>{ const el=$("licenseCodeInput"); if(el){ el.value=_pc; submitLicenseActivation(); } }, 900);
   }, 150);
 }
+
+/* ============ 支付入口（?pay=1） ============ */
+if(location.search.indexOf('pay=1') >= 0) setTimeout(openPaywallModal, 800);
 
 /* ============ 3D 八卦交互控制器 ============ */
 const Bagua3D = (function(){

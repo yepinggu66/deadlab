@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定价 · 程序员逆天卦沙盘</title>
+<style>
+:root{
+  --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
+  --red:#C3272B; --gold:#B8935A;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(26,28,33,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px;letter-spacing:.04em}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.back{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px}
+.back:hover{color:var(--ink)}
+.hero{padding:54px 0 30px;text-align:center}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:44px;font-weight:600;margin:14px 0 10px;letter-spacing:.02em}
+.hero p{margin:0 auto;max-width:620px;color:var(--dim);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 20px rgba(26,28,33,.05)}
+.card.hot{border-color:rgba(195,39,43,.5);box-shadow:0 8px 26px rgba(195,39,43,.12)}
+.card .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.card .v{font-family:var(--mono);font-size:36px;letter-spacing:-.03em;color:var(--red)}
+.card.hot .v{color:var(--red)}
+.card .d{font-size:12.5px;color:var(--dim);flex:1;line-height:1.7}
+.card a{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12.5px;color:var(--ink)}
+.card.hot a{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.note{margin-top:34px;border-left:3px solid var(--gold);background:#FFFDF6;padding:16px 20px;font-size:13.5px;color:#4A443A;border-radius:0 10px 10px 0}
+.note b{color:var(--ink)}
+.faq{margin-top:34px}
+.faq h2{font-family:var(--serif);font-size:22px;margin:0 0 12px}
+.qa{border-bottom:1px solid var(--line);padding:14px 0}
+.qa .q{font-weight:700;font-size:14px}
+.qa .a{color:var(--dim);font-size:13px;margin-top:4px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+@media(max-width:640px){.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="seal">逆</span><b>程序员逆天卦沙盘</b><span>DEADLAB</span></a>
+    <a class="back" href="index.html">← 回到沙盘</a>
+  </div>
+
+  <section class="hero">
+    <div class="k">PRICING / 定价</div>
+    <h1>先卖单次，再谈年费</h1>
+    <p>沙盘免费。付费只买一件事：把「它怎么死」变成一份能发出去的东西。</p>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <div class="k">FREE</div>
+      <div class="v">¥0</div>
+      <div class="d">六爻沙盘、存活区间、三票否决、案例库、今日一卦、分享卡</div>
+      <a href="index.html">现在就开始</a>
+    </div>
+    <div class="card hot">
+      <div class="k">REPORT · 单次</div>
+      <div class="v">¥9.9</div>
+      <div class="d">这一份完整推演：死因谱、命门、死法清单，可导出 PDF。<br>7 天内有效</div>
+      <a href="javascript:void(0)" onclick="location.href='index.html?pay=1'">解锁这一份</a>
+    </div>
+    <div class="card">
+      <div class="k">ANNUAL · 年费</div>
+      <div class="v">¥99</div>
+      <div class="d">全年无限次推演 + 项目档案 + 校准追踪。<br>适合同时在跑几个项目的人</div>
+      <a href="javascript:void(0)" onclick="location.href='index.html?pay=1'">开通年费</a>
+    </div>
+    <div class="card">
+      <div class="k">WORKSHOP · 团队</div>
+      <div class="v">¥1999</div>
+      <div class="d">2 小时线上工作坊，3–6 人。<br>三个人的分歧图，比任何一次评审都诚实</div>
+      <a href="team.html">先看团队模式</a>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>为什么不卖「终身」了。</b><br>
+    终身买断会把价格锚死在 9.9，也让我们没有理由再回来找你——而校准这件事，恰恰需要你回来。
+    所以改成：单次是钩子，年费是关系，工作坊是交付。
+  </div>
+
+  <section class="faq">
+    <h2>常见问题</h2>
+    <div class="qa"><div class="q">免费版和付费版差在哪？</div>
+      <div class="a">免费版给得出存活率、区间和一句判词；付费版给完整死因谱、命门、死法清单和可导出的 PDF。</div></div>
+    <div class="qa"><div class="q">付款后怎么拿到？</div>
+      <div class="a">扫码付款，备注邮箱，3 分钟内发卡密；把卡密粘回沙盘的解锁框即可。</div></div>
+    <div class="qa"><div class="q">单次报告的 7 天怎么算？</div>
+      <div class="a">从激活那一刻起 7 天，够你看完、导出、发给合伙人。</div></div>
+    <div class="qa"><div class="q">能开发票吗？</div>
+      <div class="a">可以，邮件说明抬头和税号，走工作坊档位开。</div></div>
+  </section>
+
+  <footer>
+    <div><a href="index.html">沙盘</a><a href="cases.html">案例</a><a href="library.html">案例库</a><a href="team.html">团队</a><a href="report.html">报告</a></div>
+    <span>不是预测，是压力测试。</span>
+  </footer>
+</div>
+</body>
+</html>
