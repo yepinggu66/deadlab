@@ -91,6 +91,9 @@ npx wrangler d1 execute deadlab-db --remote \
 
 ## 前端行为
 
+- `index.html` 和 `report.html` 都已接入同一套授权。
 - 配了 API：先走后端校验；`not_found` 才回退本地哈希（过渡期兼容老卡密）。
 - 没配 API：和以前一样，纯本地哈希校验。
 - 后端返回 `limit` / `expired`：直接拒绝，不回退。
+- 埋点：`cast` / `result` / `paywall_open` / `activate_success` / `report_open` / `report_print`。
+- `report.html?code=XXX` 会在 600ms 后自动尝试解锁，适合把带码的链接直接发给买家。
