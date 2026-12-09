@@ -10,7 +10,8 @@
     }
     const saved = localStorage.getItem('dl_lang');
     if (SUPPORTED.includes(saved)) return saved;
-    return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    // EN 字典尚不完整：默认走中文，只有显式 ?lang=en 才切英文（缺失的键会保留原文）
+    return 'zh';
   }
 
   const lang = detectLang();
@@ -37,16 +38,19 @@
     },
     applyDOM(root = document) {
       root.querySelectorAll('[data-i18n]').forEach((el) => {
-        const val = this.t(el.getAttribute('data-i18n'));
-        if (val) el.textContent = val;
+        const key = el.getAttribute('data-i18n');
+        const val = this.t(key);
+        if (val && val !== key) el.textContent = val;
       });
       root.querySelectorAll('[data-i18n-html]').forEach((el) => {
-        const val = this.t(el.getAttribute('data-i18n-html'));
-        if (val) el.innerHTML = val;
+        const key = el.getAttribute('data-i18n-html');
+        const val = this.t(key);
+        if (val && val !== key) el.innerHTML = val;
       });
       root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-        const val = this.t(el.getAttribute('data-i18n-placeholder'));
-        if (val) el.setAttribute('placeholder', val);
+        const key = el.getAttribute('data-i18n-placeholder');
+        const val = this.t(key);
+        if (val && val !== key) el.setAttribute('placeholder', val);
       });
       const titleKey = document.body?.getAttribute('data-title-key');
       if (titleKey) document.title = this.t(titleKey);

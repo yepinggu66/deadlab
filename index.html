@@ -873,6 +873,10 @@ footer .footer-seal {
 .vertical-poem .v-dot{color:var(--red); font-size:14px; line-height:1}
 @media(max-width:760px){.vertical-poem{display:none}}
 
+.band{margin:6px 0 2px;font-size:12.5px;color:#6B6157;line-height:1.7}
+.band b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#8A3B2A;font-size:13px}
+.pending-card{border-style:dashed}
+.pending-card .sec h2{color:#8A8378}
 </style>
 </head>
 <body>
@@ -891,7 +895,7 @@ footer .footer-seal {
       <a class="cases-link" href="cases.html" data-i18n="nav.cases">CASE FILES →</a>
       <a class="cases-link" href="team.html" data-i18n="nav.team">团队</a>
       <a class="cases-link" href="compare.html" data-i18n="nav.compare">对比</a>
-      <a class="cases-link" href="javascript:void(0)" onclick="DL_I18N.setLang(DL_I18N.lang==='zh'?'en':'zh')" style="border:1px solid var(--line-gold);padding:4px 10px;border-radius:6px;color:var(--gold-light);font-weight:600" id="langSwitchBtn">🌐 <span data-i18n="nav.lang_switch">EN</span></a>
+      <a class="cases-link" href="javascript:void(0)" onclick="DL_I18N.setLang(DL_I18N.lang==='zh'?'en':'zh')" style="border:1px solid var(--line-gold);padding:4px 10px;border-radius:6px;color:var(--gold-light);font-weight:600;display:none!important" id="langSwitchBtn">🌐 <span data-i18n="nav.lang_switch">EN</span></a>
       <div class="tag">PRE-MORTEM · v2.0</div>
     </div>
   </div>
@@ -1080,6 +1084,11 @@ footer .footer-seal {
     <button class="primary" id="runBtn">推演 5,000 次 →</button>
   </section>
 
+  <section class="card pending-card" id="pendingCard">
+    <div class="sec"><span class="n">02–05</span><h2>DIAGNOSE → DEFY</h2><em>推演后展开</em><span class="rule"></span></div>
+    <p class="desc">卦象、死因谱、命门、四节会在你推演之后出现在这里。未判断的爻按中位「少阴」代入，标记为「不确定」的爻会给存活区间。</p>
+  </section>
+
   <!-- 02 -->
   <section class="card hidden" id="resultCard">
     <div class="sec"><span class="n">02</span><h2>DIAGNOSE</h2><em>它怎么死</em><span class="rule"></span></div>
@@ -1113,6 +1122,7 @@ footer .footer-seal {
       </div>
       <div>
         <div class="bignum"><span id="s12">—</span><small>24 个月存活率 / SURVIVAL</small></div>
+        <div class="band" id="bandNote" hidden></div>
         <div class="stat-line"><span>中位死亡</span><b id="median">—</b></div>
         <div class="stat-line"><span>活下来的最可能是</span><b id="outcome">—</b></div>
         <div class="stat-line"><span>推演编号</span><b id="simId">—</b></div>
@@ -1370,7 +1380,8 @@ const state = {
   unknown:{need:false,cap:false,econ:false,dist:false,dep:false,stam:false},
   veto:{copy:false,lic:false,plat:false}, vetoes:[],
   result:null, lever:null, simId:0, movingYao:-1,
-  prevSeries:null, prevS12:null, prevHex:null, defyApplied:0
+  prevSeries:null, prevS12:null, prevHex:null, defyApplied:0,
+  assumed:[], band:null
 };
 
 /* ============ 渲染 ============ */
@@ -1385,13 +1396,19 @@ function canCast(){
 }
 function syncGate(){
   const count = VARS.filter(v=>Number.isInteger(state.lv[v.k])).length;
+  const missing = 6 - count;
   $("answerCount").textContent = count;
-  $("answerHint").textContent = count===6 ? (Object.values(state.unknown).some(Boolean) ? "可以推演，含明确标记的不确定项" : "6 爻已确认") : "还差 " + (6-count) + " 爻";
-  $("runBtn").disabled = !canCast();
-  $("runBtn").textContent = count===6 || hasVeto() ? "推演 5,000 次 →" : "先判断完 6 爻";
+  $("answerHint").textContent = missing
+    ? ("还差 " + missing + " 爻，未判断的按中位「少阴」代入")
+    : (Object.values(state.unknown).some(Boolean) ? "含明确标记的不确定项，结果会给区间" : "6 爻已确认");
+  $("runBtn").disabled = false;
+  $("runBtn").textContent = (missing && !hasVeto())
+    ? ("推演 5,000 次（" + missing + " 爻按中位）→")
+    : "推演 5,000 次 →";
 }
 function hideResultCards(){
   ["resultCard","leverCard","defyCard","deathCard","saveBtn"].forEach(id=>$(id).classList.add("hidden"));
+  const pc = $("pendingCard"); if(pc) pc.classList.remove("hidden");
 }
 function stableSimId(){
   const lv = VARS.reduce((o,v)=>{ o[v.k]=state.lv[v.k]; return o; },{});
@@ -1599,6 +1616,7 @@ function switchPromoLang(lang) {
 function renderResult(){
   updateLicenseStateUI();
   const r = state.result, lv = state.lv, hx = hexOf(lv);
+  const pc0 = $("pendingCard"); if(pc0) pc0.classList.add("hidden");
   $("vetoBanner").classList.add("hidden");
   ["resBox","curve","causeHead","causes","actionsBox"].forEach(id=>$(id).classList.remove("hidden"));
   $("subId").textContent = "RUN #" + state.simId + " · " + r.N.toLocaleString() + " 次推演 · 24 个月";
@@ -1626,6 +1644,17 @@ function renderResult(){
   drawHex(lv);
 
   $("s12").textContent = Math.round(r.s[12]*100) + "%";
+  const bn = $("bandNote");
+  if(state.band && state.band.keys.length){
+    bn.hidden = false;
+    bn.innerHTML = "不确定区间 <b>" + Math.round(state.band.p10*100) + "% – " + Math.round(state.band.p90*100) + "%</b>"
+      + "（" + state.band.keys.length + " 爻未定，每轮随机取值）";
+  } else if(state.assumed && state.assumed.length){
+    bn.hidden = false;
+    bn.innerHTML = state.assumed.length + " 爻未判断，已按中位「少阴」代入；标记「不确定」可以考虑";
+  } else {
+    bn.hidden = true;
+  }
   $("median").textContent = r.median >= 24 ? "活过 24 个月" : "第 " + r.median + " 个月";
   $("outcome").textContent = r.survivors ? r.outTop[0] + " " + Math.round(r.outTop[1]/r.survivors*100) + "%" : "没有幸存者";
   $("simId").textContent = "#" + state.simId;
@@ -1763,18 +1792,35 @@ function renderVeto(){
     <div class="s">${state.vetoes.map(k=>VETO_WHY[k]).join('<br>')}<br>解决它之前，六爻怎么填都没有意义。</div>`;
   ["resBox","curve","causeHead","causes","actionsBox"].forEach(id=>$(id).classList.add("hidden"));
   ["leverCard","defyCard","deathCard","saveBtn"].forEach(id=>$(id).classList.add("hidden"));
+  $("bandNote").hidden = true;
+  const pc = $("pendingCard"); if(pc) pc.classList.add("hidden");
   $("resultCard").classList.remove("hidden");
   saveLast();
 }
-function cast(){
-  if(!canCast()){
-    toast("先完成六爻判断，或明确触发一票否决");
-    return;
+function bandOf(lv, unknown){
+  const keys = VARS.map(v=>v.k).filter(k=>unknown && unknown[k]);
+  if(!keys.length) return null;
+  const S = 24, per = Math.ceil(5000/S), vals = [];
+  let s = (fnv1a(JSON.stringify(lv) + "|" + keys.join(",")) || 1) >>> 0;
+  const rnd = ()=>{ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  for(let i=0;i<S;i++){
+    const ev = Object.assign({}, lv);
+    keys.forEach(k=>{ ev[k] = Math.floor(rnd()*4); });
+    vals.push(runSim(ev, per, i+1).s12);
   }
+  vals.sort((a,b)=>a-b);
+  const q = p => vals[Math.min(vals.length-1, Math.floor(p*(vals.length-1)))];
+  return {p10:q(0.1), p50:q(0.5), p90:q(0.9), keys};
+}
+function cast(){
+  const missing = VARS.filter(v=>!Number.isInteger(state.lv[v.k])).map(v=>v.k);
+  state.assumed = missing;
+  if(missing.length){ missing.forEach(k=>{ state.lv[k] = 1; }); renderInputs(); }
   state.simId = stableSimId();
   state.vetoes = Object.keys(state.veto).filter(k=>state.veto[k]);
   state.prevSeries = null; state.prevS12 = null; state.prevHex = null; state.defyApplied = 0;
-  if(state.vetoes.length){ renderVeto(); if(!DEMO) $("resultCard").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(state.vetoes.length){ state.band = null; renderVeto(); if(!DEMO) $("resultCard").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  state.band = bandOf(state.lv, state.unknown);
   state.result = runSim(state.lv, 5000, fnv1a("cast" + state.projectId + JSON.stringify(state.lv)));
   renderResult();
   if(!DEMO) $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
@@ -1788,6 +1834,7 @@ function defy(){
   state.defyApplied += 1;
   renderInputs();
   state.result = runSim(state.lv, 5000, fnv1a("defy" + state.simId + state.defyApplied + JSON.stringify(state.lv)));
+  state.band = bandOf(state.lv, state.unknown);
   state.prevSeries = beforeSeries; state.prevS12 = beforeS12; state.prevHex = beforeHex;
   renderResult();
   toast("已重跑 · " + Math.round(beforeS12*100) + "% → " + Math.round(state.result.s[12]*100) + "%");
@@ -2196,18 +2243,22 @@ if(DEMO){
   setTimeout(()=>{
     state.lv = {need:3,cap:2,econ:1,dist:1,dep:2,stam:1};
     state.unknown = {need:false,cap:false,econ:false,dist:false,dep:false,stam:false};
+    if(location.search.indexOf("unc")>=0){ state.unknown.econ = true; state.unknown.dist = true; }
+    if(location.search.indexOf("partial")>=0){ state.lv = {need:3,cap:2,econ:null,dist:null,dep:null,stam:null}; }
     const n = $("appName"); if(n) n.value = "微型 SaaS 商业沙盘";
     renderInputs(); cast();
     if(location.search.indexOf("defy")>=0) setTimeout(defy, 900);
     if(location.search.indexOf("veto")>=0){ state.veto.copy = true; cast(); }
     if(location.search.indexOf("scroll")>=0) setTimeout(()=>$("resultCard").scrollIntoView(), 1200);
     if(location.search.indexOf("card")>=0) setTimeout(makeCard, 1200);
+    // demo 预览：跳过付费遮罩，方便看完整版式
+    setTimeout(()=>{ const o=$("paywallOverlay"); if(o) o.classList.add("hidden"); }, 600);
   }, 150);
 }
 
 /* ============ 3D 八卦交互控制器 ============ */
 const Bagua3D = (function(){
-  let world, viewport, layerOuter, layerTaiji, canvas, ctx, zoomVal, autoSpinBtn, hudProphecy, hudBadge, hudText;
+  let world, viewport, layerOuter, layerTaiji, canvas, ctx, zoomVal, autoSpinBtn, hudProphecy, hudBadge, hudText, b3dVisible = true;
   let rotX = 22;      // 俯仰视角，展现清晰3D立体层次
   let rotY = -15;     // 偏航角
   let rotZ = 0;       // 自转角
@@ -2278,6 +2329,7 @@ const Bagua3D = (function(){
 
   function tick() {
     if (!initialized) return;
+    if (!b3dVisible || document.hidden) { requestAnimationFrame(tick); return; }
     if (isDivining) {
       rotZ = (rotZ + 18) % 360;
       outerZ = (outerZ + 12) % 360;
@@ -2326,6 +2378,13 @@ const Bagua3D = (function(){
       console.warn("Bagua3D DOM elements not found, will retry...");
       setTimeout(init, 100);
       return;
+    }
+
+    // 滚出视口时暂停渲染，省电省 CPU
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        b3dVisible = entries[0].isIntersecting;
+      }, { threshold: 0.05 }).observe(viewport);
     }
 
     // 鼠标与触摸拖拽
