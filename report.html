@@ -6,6 +6,7 @@
 <title>一页纸报告 · 程序员逆天卦-沙盘</title>
 <script src="i18n.js"></script>
 <script src="license.js"></script>
+<script>/* 部署 Worker 后把地址填在这里，例如 https://deadlab-sandbox.xxx.workers.dev */ window.DL_API = '';</script>
 <style>
 :root{
   --red:#D8383F; --ink:#14161A; --mute:#6B7280; --line:#E4E6EB; --paper:#FFFFFF;
@@ -352,9 +353,44 @@ if(!pick.options.length){
   var banner = document.getElementById('banner');
   var err = document.getElementById('payErr');
 
+  /* ---- 可选后端 ---- */
+  var API_BASE = ((new URLSearchParams(location.search).get('api') || window.DL_API || '') + '').replace(/\/+$/, '');
+  function deviceId(){
+    try{
+      var d = localStorage.getItem('dl_device_id');
+      if(!d){ d = 'd_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); localStorage.setItem('dl_device_id', d); }
+      return d;
+    }catch(e){ return 'anon'; }
+  }
+  function track(name, meta){
+    if(!API_BASE) return;
+    try{
+      fetch(API_BASE + '/api/event', {
+        method:'POST', keepalive:true, headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name:name, device_id:deviceId(), path:location.pathname, meta:meta||{} })
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function apiVerify(code){
+    if(!API_BASE) return Promise.resolve(null);
+    return fetch(API_BASE + '/api/verify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ code:code, device_id:deviceId() })
+    }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  }
+
+  function applyTier(tier, token){
+    if(typeof DEADLAB_LICENSE === 'undefined') return;
+    if(tier === 'report') DEADLAB_LICENSE.activateReportPass();
+    else DEADLAB_LICENSE.activateLicense(token, tier || 'annual');
+  }
+
   function isPaid(){
     try {
-      if (typeof DEADLAB_LICENSE !== 'undefined' && DEADLAB_LICENSE.isLicensed()) return true;
+      if (typeof DEADLAB_LICENSE !== 'undefined'){
+        if (DEADLAB_LICENSE.isLicensed()) return true;
+        if (DEADLAB_LICENSE.isReportPass && DEADLAB_LICENSE.isReportPass()) return true;
+      }
       return localStorage.getItem(KEY) === '1';
     } catch(e) {
       return false;
@@ -364,11 +400,11 @@ if(!pick.options.length){
     if(!document.getElementById('empty')) banner.style.display = isPaid() ? 'none' : 'flex';
     else banner.style.display = 'none';
   }
-  function open(){ pay.classList.add('on'); err.textContent = ''; }
+  function open(){ pay.classList.add('on'); err.textContent = ''; track('paywall_open', {from:'report'}); }
   function close(){ pay.classList.remove('on'); }
 
   document.getElementById('printBtn').addEventListener('click', function(){
-    if(isPaid()) window.print(); else open();
+    if(isPaid()){ track('report_print', {}); window.print(); } else open();
   });
   document.getElementById('buyBtn').addEventListener('click', open);
   document.getElementById('payClose').addEventListener('click', close);
@@ -421,25 +457,53 @@ if(!pick.options.length){
     }
   }
 
-  document.getElementById('payOk').addEventListener('click', function(){
-    var code = (document.getElementById('codeIn').value || '').trim().toUpperCase();
+  var payBtn = document.getElementById('payOk');
+  payBtn.addEventListener('click', function(){
+    var code = (document.getElementById('codeIn').value || '').trim();
     if(!code){ err.textContent = '请先输入激活码 / 提取码'; return; }
-    
-    var res = (typeof DEADLAB_LICENSE !== 'undefined') ? DEADLAB_LICENSE.verifyCode(code) : { valid: false, message: '系统组件加载中，请稍候' };
-    if (res.valid) {
-      if (typeof DEADLAB_LICENSE !== 'undefined') DEADLAB_LICENSE.activateLicense(res.token);
+    payBtn.disabled = true;
+    err.textContent = '校验中…';
+
+    function done(){
       try { localStorage.setItem(KEY, '1'); } catch(e){}
       close(); refresh();
-      setTimeout(function(){ window.print(); }, 120);
-    } else {
-      err.textContent = res.message || '提取码无效，请检查输入或联系卖家获取';
+      setTimeout(function(){ track('report_print', {}); window.print(); }, 120);
     }
+
+    apiVerify(code).then(function(api){
+      if(api && api.ok){
+        var tier = api.plan === 'single' ? 'report' : (api.plan === 'lifetime' ? 'lifetime' : 'annual');
+        applyTier(tier, api.token);
+        track('activate_success', { plan: api.plan, from: 'report' });
+        done();
+        return;
+      }
+      if(api && api.reason && api.reason !== 'not_found'){
+        err.textContent = api.error;
+        track('activate_fail', { reason: api.reason, from: 'report' });
+        return;
+      }
+      var res = (typeof DEADLAB_LICENSE !== 'undefined') ? DEADLAB_LICENSE.verifyCode(code) : { valid:false, message:'系统组件加载中，请稍候' };
+      if(res.valid){
+        applyTier(res.tier, res.token);
+        track('activate_success', { plan: res.tier, offline: true, from: 'report' });
+        done();
+      } else {
+        err.textContent = res.message || '提取码无效，请检查输入或联系卖家获取';
+        track('activate_fail', { reason: 'invalid', from: 'report' });
+      }
+    }).finally(function(){ payBtn.disabled = false; });
   });
 
   var u = new URLSearchParams(location.search).get('code');
-  if(u){ document.getElementById('codeIn').value = u; }
+  if(u){
+    document.getElementById('codeIn').value = u;
+    // 从邮件/聊天里点带 code 的链接，自动尝试解锁
+    setTimeout(function(){ payBtn.click(); }, 600);
+  }
 
   refresh();
+  track('report_open', {});
   if(location.search.indexOf('pay') >= 0) open();
 })();
 </script>
