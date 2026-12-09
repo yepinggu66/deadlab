@@ -2,9 +2,8 @@ name = "deadlab-sandbox"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-[assets]
-directory = "."
-binding = "ASSETS"
+# 站点由自有服务器（nginx）提供，Worker 只做 API。
+# 不要在这里挂 [assets]，否则会把 .git、视频一起上传。
 
 [[d1_databases]]
 binding = "DB"

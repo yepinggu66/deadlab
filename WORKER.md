@@ -1,0 +1,96 @@
+# Worker 部署（5 步，约 10 分钟）
+
+> 前提：`worker.js` + `schema.sql` 已就绪；站点仍由 nginx 提供，Worker 只做 API。
+
+## 0. 登录
+
+```bash
+npx wrangler login
+```
+
+## 1. 建库
+
+```bash
+npx wrangler d1 create deadlab-db
+```
+
+把输出里的 `database_id` 填进 `wrangler.toml`，替换 `REPLACE_WITH_YOUR_D1_DATABASE_ID`。
+
+## 2. 建表 + 灌卡密
+
+```bash
+npx wrangler d1 execute deadlab-db --remote --file=schema.sql
+npx wrangler d1 execute deadlab-db --remote --file=seed-licenses.sql
+```
+
+`seed-licenses.sql` 含明文卡密，**已在 .gitignore 里，别提交**。
+
+## 3. 设两个密钥
+
+```bash
+npx wrangler secret put JWT_SECRET        # 随便一串 32 位以上随机字符
+npx wrangler secret put WEBHOOK_SECRET    # 支付回调校验用，同样随机
+```
+
+## 4. 部署
+
+```bash
+npx wrangler deploy
+```
+
+输出类似：
+
+```
+https://deadlab-sandbox.<你的子域>.workers.dev
+```
+
+## 5. 接前端
+
+打开 `index.html`，找到：
+
+```html
+<script>window.DL_API = '';</script>
+```
+
+填成：
+
+```html
+<script>window.DL_API = 'https://deadlab-sandbox.<你的子域>.workers.dev';</script>
+```
+
+重新上传 `index.html` 到服务器即可。临时验证也可以不改文件，用 `?api=` 参数：
+
+```
+https://pingguye.cn/deadlab/?api=https://deadlab-sandbox.xxx.workers.dev
+```
+
+## 验证
+
+```bash
+curl https://deadlab-sandbox.xxx.workers.dev/api/health
+# {"ok":true,"service":"deadlab","ts":...}
+
+curl -X POST https://deadlab-sandbox.xxx.workers.dev/api/verify \
+  -H "Content-Type: application/json" \
+  -d '{"code":"RPT-QGG9-QYXJ","device_id":"test-1"}'
+# {"ok":true,"plan":"single","token":"...","remaining":0}
+```
+
+再跑一次同样的命令，`remaining` 应该还是 0 且不报错（同设备重复激活不扣次数）。
+换一个 `device_id` 再跑，应该返回 `reason:"limit"`（单次卡只能一台设备）。
+
+## 埋点
+
+前端已接四个事件：`cast` / `result` / `paywall_open` / `activate_success`。
+查最近 7 天：
+
+```bash
+npx wrangler d1 execute deadlab-db --remote \
+  --command="SELECT name, COUNT(*) c FROM events WHERE created_at > (strftime('%s','now')-7*86400)*1000 GROUP BY name ORDER BY c DESC"
+```
+
+## 前端行为
+
+- 配了 API：先走后端校验；`not_found` 才回退本地哈希（过渡期兼容老卡密）。
+- 没配 API：和以前一样，纯本地哈希校验。
+- 后端返回 `limit` / `expired`：直接拒绝，不回退。

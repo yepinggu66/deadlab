@@ -1366,12 +1366,44 @@ footer .footer-seal {
 <script src="store.js"></script>
 <script src="engine.js"></script>
 <script src="license.js"></script>
+<script>/* 部署 Worker 后把地址填在这里，例如 https://deadlab-sandbox.xxx.workers.dev */ window.DL_API = '';</script>
 <script>
 const {VARS, CAUSES, CKEYS, BASE, K, runSim, bitsOf, hexOf, verseOf, fnv1a} = DEADLAB;
 const {escapeHTML:esc} = DEADLAB_STORE;
 const $ = id=>document.getElementById(id);
 const DEMO = location.search.indexOf('demo')>=0;
 if(DEMO) document.body.classList.add('demo');
+
+/* ============ 可选后端（Cloudflare Worker） ============ */
+const API_BASE = ((new URLSearchParams(location.search).get('api') || window.DL_API || '') + '').replace(/\/+$/, '');
+function deviceId(){
+  try{
+    let d = localStorage.getItem('dl_device_id');
+    if(!d){ d = 'd_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); localStorage.setItem('dl_device_id', d); }
+    return d;
+  }catch(e){ return 'anon'; }
+}
+function track(name, meta){
+  if(!API_BASE) return;
+  try{
+    fetch(API_BASE + '/api/event', {
+      method:'POST', keepalive:true, headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name: name, device_id: deviceId(), path: location.pathname, meta: meta || {} })
+    }).catch(function(){});
+  }catch(e){}
+}
+async function apiVerify(code){
+  if(!API_BASE) return null;
+  try{
+    const r = await fetch(API_BASE + '/api/verify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ code: code, device_id: deviceId() })
+    });
+    const j = await r.json();
+    j._status = r.status;
+    return j;
+  }catch(e){ return null; }
+}
 
 /* ============ 状态 ============ */
 const state = {
@@ -1520,6 +1552,7 @@ function updateLicenseStateUI() {
 function openPaywallModal() {
   $("paywallModal").classList.remove("hidden");
   $("licenseErrorMsg").textContent = "";
+  track('paywall_open', { plan: window.DL_PAY_PLAN || 'report' });
   const qrImg = $("payQrImg");
   if (qrImg && !qrImg.getAttribute("src")) {
     qrImg.src = qrImg.dataset.src || "assets/pay_wx.png";
@@ -1530,8 +1563,42 @@ function closePaywallModal() {
   $("paywallModal").classList.add("hidden");
 }
 
-function submitLicenseActivation() {
+async function submitLicenseActivation() {
   const code = $("licenseCodeInput").value.trim();
+  if (!code) {
+    $("licenseErrorMsg").style.color = "var(--red)";
+    $("licenseErrorMsg").textContent = "✖ 请输入激活码";
+    return;
+  }
+
+  // 1) 优先后端校验（一码一用、服务端记账）
+  const api = await apiVerify(code);
+  if (api && api.ok) {
+    const tier = api.plan === 'single' ? 'report' : (api.plan === 'lifetime' ? 'lifetime' : 'annual');
+    if (tier === 'report') DEADLAB_LICENSE.activateReportPass();
+    else DEADLAB_LICENSE.activateLicense(api.token, tier);
+
+    const msg = tier === 'report' ? '单次报告已解锁（7 天）' : (tier === 'annual' ? '年度会员已激活（365 天）' : '终身商业版已激活');
+    $("licenseErrorMsg").style.color = "var(--green)";
+    $("licenseErrorMsg").textContent = "✔ " + msg;
+    track('activate_success', { plan: api.plan });
+    setTimeout(() => {
+      closePaywallModal();
+      updateLicenseStateUI();
+      showToast("🎉 " + msg);
+    }, 400);
+    return;
+  }
+
+  // 后端明确拒绝（已过期 / 次数用完）→ 不再走本地兜底
+  if (api && api.reason && api.reason !== 'not_found') {
+    $("licenseErrorMsg").style.color = "var(--red)";
+    $("licenseErrorMsg").textContent = "✖ " + api.error;
+    track('activate_fail', { reason: api.reason });
+    return;
+  }
+
+  // 2) 兜底：本地哈希（后端未部署 / 该码还没入库时）
   const res = DEADLAB_LICENSE.verifyCode(code);
   if (res.valid) {
     if (res.tier === 'report') {
@@ -1541,6 +1608,7 @@ function submitLicenseActivation() {
     }
     $("licenseErrorMsg").style.color = "var(--green)";
     $("licenseErrorMsg").textContent = "✔ " + res.message;
+    track('activate_success', { plan: res.tier, offline: true });
     setTimeout(() => {
       closePaywallModal();
       updateLicenseStateUI();
@@ -1549,6 +1617,7 @@ function submitLicenseActivation() {
   } else {
     $("licenseErrorMsg").style.color = "var(--red)";
     $("licenseErrorMsg").textContent = "✖ " + res.message;
+    track('activate_fail', { reason: 'invalid' });
   }
 }
 
@@ -1753,6 +1822,7 @@ function renderResult(){
   renderDeathTable();
   ["resultCard","leverCard","defyCard","deathCard","saveBtn"].forEach(id=>$(id).classList.remove("hidden"));
   saveLast();
+  track('result', { s12: Math.round(r.s[12]*100) });
 }
 
 function renderLever(){
@@ -1851,6 +1921,7 @@ function cast(){
   if(state.vetoes.length){ state.band = null; renderVeto(); if(!DEMO) $("resultCard").scrollIntoView({behavior:"smooth", block:"start"}); return; }
   state.band = bandOf(state.lv, state.unknown);
   state.result = runSim(state.lv, 5000, fnv1a("cast" + state.projectId + JSON.stringify(state.lv)));
+  track('cast', { vetoed: false });
   renderResult();
   if(!DEMO) $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
 }

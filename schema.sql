@@ -39,3 +39,22 @@ CREATE TABLE IF NOT EXISTS team_votes (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_votes_room ON team_votes(room_id);
+
+-- 同一台设备重复激活不消耗次数
+CREATE TABLE IF NOT EXISTS license_uses (
+  code TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  first_at INTEGER NOT NULL,
+  PRIMARY KEY (code, device_id)
+);
+
+-- 漏斗埋点：cast / result / paywall_open / activate_success
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  device_id TEXT,
+  path TEXT,
+  meta_json TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_events_name_time ON events(name, created_at);

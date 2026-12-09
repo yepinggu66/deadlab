@@ -6,3 +6,6 @@ _*.png
 预览-*.png
 CNAME
 data/licenses_private.json
+seed-licenses.sql
+_mock-api.js
+mock-events.json

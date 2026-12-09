@@ -18,37 +18,77 @@ export default {
       });
 
     try {
+      // 0. Health check
+      if (path === '/api/health') {
+        return json({ ok: true, service: 'deadlab', ts: Date.now() });
+      }
+
+      // 0.1 Funnel event（不含个人信息）
+      if (path === '/api/event' && request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const name = String(body.name || '').slice(0, 40);
+        if (!name) return json({ ok: false, error: 'Missing name' }, 400);
+        await env.DB.prepare(
+          'INSERT INTO events (name, device_id, path, meta_json, created_at) VALUES (?, ?, ?, ?, ?)'
+        )
+          .bind(
+            name,
+            String(body.device_id || '').slice(0, 64),
+            String(body.path || '').slice(0, 120),
+            JSON.stringify(body.meta || {}).slice(0, 800),
+            Date.now()
+          )
+          .run();
+        return json({ ok: true });
+      }
+
       // 1. License Verification (Replaces public codes.json)
       if (path === '/api/verify' && request.method === 'POST') {
         const { code, device_id } = await request.json();
         const cleanCode = (code || '').trim().toUpperCase();
-        if (!cleanCode) return json({ ok: false, error: '请输入兑换码 / Please enter license key' }, 400);
+        if (!cleanCode) return json({ ok: false, error: '请输入兑换码 / Please enter license key', reason: 'bad_request' }, 400);
 
         const lic = await env.DB.prepare('SELECT * FROM licenses WHERE code = ?')
           .bind(cleanCode)
           .first();
 
-        if (!lic) return json({ ok: false, error: '兑换码不存在 / Invalid license key' }, 404);
+        if (!lic) return json({ ok: false, error: '兑换码不存在 / Invalid license key', reason: 'not_found' }, 404);
         if (lic.expires_at && lic.expires_at < Date.now()) {
-          return json({ ok: false, error: '兑换码已过期 / License expired' }, 403);
+          return json({ ok: false, error: '兑换码已过期 / License expired', reason: 'expired' }, 403);
         }
 
-        const res = await env.DB.prepare(
-          'UPDATE licenses SET used_count = used_count + 1 WHERE code = ? AND used_count < max_uses'
-        )
-          .bind(cleanCode)
-          .run();
+        // 同一台设备重复激活，不重复消耗次数
+        const did = (device_id || 'web').slice(0, 64);
+        const seen = await env.DB.prepare('SELECT 1 AS x FROM license_uses WHERE code = ? AND device_id = ?')
+          .bind(cleanCode, did)
+          .first();
 
-        if (!res.meta.changes) {
-          return json({ ok: false, error: '该兑换码激活次数已达上限 / Activation limit reached' }, 403);
+        if (!seen) {
+          const res = await env.DB.prepare(
+            'UPDATE licenses SET used_count = used_count + 1 WHERE code = ? AND used_count < max_uses'
+          )
+            .bind(cleanCode)
+            .run();
+
+          if (!res.meta.changes) {
+            return json({ ok: false, error: '该兑换码激活次数已达上限 / Activation limit reached', reason: 'limit' }, 403);
+          }
+          await env.DB.prepare('INSERT OR IGNORE INTO license_uses (code, device_id, first_at) VALUES (?, ?, ?)')
+            .bind(cleanCode, did, Date.now())
+            .run();
         }
 
         const token = await signToken(
-          { code: lic.code, plan: lic.plan, did: device_id || 'web', exp: Date.now() + 30 * 86400 * 1000 },
+          { code: lic.code, plan: lic.plan, did, exp: Date.now() + 30 * 86400 * 1000 },
           env.JWT_SECRET
         );
 
-        return json({ ok: true, plan: lic.plan, token, remaining: lic.max_uses - lic.used_count - 1 });
+        return json({
+          ok: true,
+          plan: lic.plan,
+          token,
+          remaining: Math.max(0, lic.max_uses - lic.used_count - (seen ? 0 : 1)),
+        });
       }
 
       // 2. Payment Webhook (Stripe / Lemon Squeezy / Mianbaoduo / Afdian)
