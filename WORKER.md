@@ -156,7 +156,6 @@ node test/webhook.test.mjs
 ```
 
 ## 埋点
-
 前端已接四个事件：`cast` / `result` / `paywall_open` / `activate_success`。
 查最近 7 天：
 
@@ -173,3 +172,18 @@ npx wrangler d1 execute deadlab-db --remote \
 - 后端返回 `limit` / `expired`：直接拒绝，不回退。
 - 埋点：`cast` / `result` / `paywall_open` / `activate_success` / `report_open` / `report_print`。
 - `report.html?code=XXX` 会在 600ms 后自动尝试解锁，适合把带码的链接直接发给买家。
+
+## 业务接口（案例 / 诊断）
+
+| 接口 | 作用 |
+|---|---|
+| POST /api/case/submit | 案例投稿，写 case_submissions，同设备 1 小时限一次 |
+| GET /api/case/list?secret= | 查看待审投稿（secret 用 CRON_SECRET） |
+| POST /api/diagnose/request | 诊断预约，写 diagnosis_requests |
+| GET /api/diagnose/list?secret= | 查看预约（含联系方式） |
+
+查预约：
+
+```bash
+curl "https://deadlab-sandbox.xxx.workers.dev/api/diagnose/list?secret="
+```

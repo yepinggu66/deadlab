@@ -101,3 +101,19 @@ CREATE TABLE IF NOT EXISTS case_submissions (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_case_status ON case_submissions(status, created_at);
+
+-- 单人深度诊断（¥199）预约
+CREATE TABLE IF NOT EXISTS diagnosis_requests (
+  id TEXT PRIMARY KEY,
+  name TEXT,
+  contact TEXT,
+  project TEXT,
+  stage TEXT,          -- idea | building | launched | failing
+  goal TEXT,
+  slot TEXT,           -- 期望时间
+  source TEXT,
+  device_id TEXT,
+  status TEXT DEFAULT 'new',   -- new | paid | done | cancelled
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_diag_status ON diagnosis_requests(status, created_at);

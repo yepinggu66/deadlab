@@ -364,6 +364,54 @@ export default {
         return json({ ok: true, count: results.length, items: results });
       }
 
+      // 11. 单人深度诊断预约
+      if (path === '/api/diagnose/request' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const clean = (s, n) => String(s || '').trim().slice(0, n);
+
+        const project = clean(b.project, 500);
+        const contact = clean(b.contact, 120);
+        if (project.length < 10) return json({ ok: false, error: '先用一句话说清你的项目（至少 10 个字）' }, 400);
+        if (contact.length < 3) return json({ ok: false, error: '留一个能联系上的方式（邮箱或微信）' }, 400);
+
+        const did = clean(b.device_id, 64) || 'anon';
+        const last = await env.DB.prepare(
+          'SELECT created_at FROM diagnosis_requests WHERE device_id = ? ORDER BY created_at DESC LIMIT 1'
+        ).bind(did).first();
+        if (last && Date.now() - last.created_at < 3600e3) {
+          return json({ ok: false, error: '一小时只能提交一次' }, 429);
+        }
+
+        const id = 'd_' + randomHex(8);
+        await env.DB.prepare(
+          `INSERT INTO diagnosis_requests (id, name, contact, project, stage, goal, slot, source, device_id, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)`
+        ).bind(
+          id,
+          clean(b.name, 60),
+          contact,
+          project,
+          clean(b.stage, 20),
+          clean(b.goal, 300),
+          clean(b.slot, 40),
+          clean(b.source, 40),
+          did,
+          Date.now()
+        ).run();
+
+        return json({ ok: true, id });
+      }
+
+      // 12. 诊断预约列表（管理员）
+      if (path === '/api/diagnose/list') {
+        const secret = url.searchParams.get('secret') || '';
+        if (!env.CRON_SECRET || secret !== env.CRON_SECRET) return json({ ok: false, error: 'Unauthorized' }, 401);
+        const { results } = await env.DB.prepare(
+          "SELECT id, name, contact, project, stage, slot, status, created_at FROM diagnosis_requests ORDER BY created_at DESC LIMIT 100"
+        ).all();
+        return json({ ok: true, count: results.length, items: results });
+      }
+
       return json({ ok: false, error: 'Not Found' }, 404);
     } catch (err) {
       return json({ ok: false, error: err.message }, 500);
