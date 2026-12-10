@@ -9,3 +9,5 @@ data/licenses_private.json
 seed-licenses.sql
 _mock-api.js
 mock-events.json
+.secrets.json
+.secrets.local.txt
