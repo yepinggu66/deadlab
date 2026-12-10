@@ -8,7 +8,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "deadlab-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "c8f60be8-6f09-48ee-886f-2da206bc8d46"
 
 # 每天 09:00（UTC+8）跑一次回访队列
 [triggers]
