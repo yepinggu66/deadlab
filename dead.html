@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>十个已经死掉的项目 · 程序员逆天卦沙盘</title>
+<meta property="og:title" content="十个已经死掉的项目 · DEADLAB">
+<meta property="og:description" content="MoviePass、Everpix、ofo、子弹短信……十条命，四条死在钱上，三条死在没人要。">
+<meta property="og:type" content="article">
+<meta name="description" content="十个真实死掉的项目的尸检报告，含六爻事后评分与来源链接。">
 <style>
 :root{
   --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
@@ -50,6 +54,40 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 .card .src a{color:var(--dim)}
 .note{margin-top:28px;border-left:3px solid var(--gold);background:#FFFDF6;padding:14px 18px;font-size:13px;color:#4A443A;border-radius:0 10px 10px 0}
 .note b{color:var(--ink)}
+.card .name a{color:inherit;text-decoration:none}
+.card .name a:hover{color:var(--red)}
+.card .more{font-family:var(--mono);font-size:11px;color:var(--gold);text-decoration:none}
+.card .more:hover{color:var(--red)}
+
+/* 单条详情 */
+.detail{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 34px;margin-top:8px}
+.detail .crumb{font-family:var(--mono);font-size:11.5px;color:var(--dim);text-decoration:none}
+.detail .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:14px 0 18px;flex-wrap:wrap}
+.detail .dname{font-family:var(--serif);font-size:40px;line-height:1.1}
+.detail .dyr{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:6px;letter-spacing:.06em}
+.detail .dwhy{font-size:16px;line-height:1.9;color:#3A3428}
+.detail .dyao{margin:22px 0 6px}
+.detail .dyao .r{display:flex;align-items:center;gap:12px;margin:9px 0}
+.detail .dyao .nm{width:44px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.detail .dyao .tr{flex:1;height:9px;background:#EDE8DC;border-radius:5px;overflow:hidden}
+.detail .dyao .tr i{display:block;height:100%;background:#B9AE97}
+.detail .dyao .r.weak .tr i{background:var(--red)}
+.detail .dyao .r.weak .nm{color:var(--red);font-weight:700}
+.detail .dyao .lv{width:30px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.detail .dlesson{margin-top:22px;border-left:3px solid var(--gold);background:#FFFDF6;padding:14px 18px;font-size:15px;line-height:1.9;color:#3A3428;border-radius:0 10px 10px 0}
+.detail .dlesson b{color:var(--ink)}
+.detail .dsrc{margin-top:16px;font-family:var(--mono);font-size:11px;color:var(--dim);word-break:break-all}
+.detail .dsrc a{color:var(--dim)}
+.share{display:flex;gap:8px;flex-wrap:wrap}
+.share button,.share a{border:1px solid var(--line);background:#FAF8F3;color:var(--ink);border-radius:8px;padding:8px 13px;font-size:12px;cursor:pointer;text-decoration:none;font-family:var(--sans)}
+.share button:hover,.share a:hover{border-color:var(--gold)}
+.dnav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px}
+.dnav a{color:var(--dim);text-decoration:none}
+.dnav a:hover{color:var(--red)}
+.dcta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dcta a{text-decoration:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700}
+.dcta a.p{background:var(--ink);color:#fff}
+.dcta a.s{border:1px solid var(--line);color:var(--ink);background:#FAF8F3}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
 footer a{color:var(--dim);text-decoration:none;margin-right:12px}
 </style>
@@ -70,6 +108,7 @@ footer a{color:var(--dim);text-decoration:none;margin-right:12px}
 
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
+  <div id="detail" style="display:none"></div>
 
   <div class="note">
     <b>关于这些评分。</b>六爻是<b>事后复盘</b>打的，不是当时的预测——真在当时预测，没人能全对。
@@ -161,6 +200,13 @@ var CAUSE_NAME = { demo:'需求', trust:'信任', cost:'经济', dist:'分发', 
 var YAO = [['need','需求'],['cap','能力'],['econ','经济'],['dist','分发'],['dep','依赖'],['stam','续航']];
 var filter = 'all';
 
+var SLUG = {
+  'MoviePass':'moviepass', 'Everpix':'everpix', 'Secret':'secret', '子弹短信':'bullet-sms',
+  '熊猫直播':'panda-tv', 'Color Labs':'color', 'Yik Yak':'yikyak', 'ofo 小黄车':'ofo',
+  '悟空单车':'wukong-bike', 'Google Glass':'google-glass'
+};
+CASES.forEach(function(c){ c.id = SLUG[c.name] || encodeURIComponent(c.name); });
+
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
 function renderTabs(){
@@ -173,7 +219,7 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML = html;
 }
 
-function render(){
+function renderGrid(){
   var list = CASES.filter(function(c){ return filter === 'all' || c.cause === filter; });
   document.getElementById('grid').innerHTML = list.map(function(c){
     var bars = YAO.map(function(y){
@@ -184,14 +230,85 @@ function render(){
         '<div class="lbl">' + y[1] + '</div></div>';
     }).join('');
     return '<div class="card">' +
-      '<div class="hd"><div><div class="name">' + esc(c.name) + '</div><div class="yr">' + esc(c.yr) + '</div></div>' +
+      '<div class="hd"><div><div class="name"><a href="dead.html?id=' + c.id + '">' + esc(c.name) + '</a></div><div class="yr">' + esc(c.yr) + '</div></div>' +
       '<span class="cause">' + CAUSE_NAME[c.cause] + '</span></div>' +
       '<div class="why">' + esc(c.why) + '</div>' +
       '<div class="yao">' + bars + '</div>' +
       '<div class="lesson"><b>教训：</b>' + esc(c.lesson) + '</div>' +
-      '<div class="src">来源：<a href="' + esc(c.src) + '" target="_blank" rel="noopener">' + esc(c.src.replace(/^https?:\/\//, '')) + '</a></div>' +
+      '<div><a class="more" href="dead.html?id=' + c.id + '">查看这一条 →</a></div>' +
       '</div>';
   }).join('');
+}
+
+function renderDetail(c){
+  var rows = YAO.map(function(y){
+    var v = c.yao[y[0]] || 0;
+    return '<div class="r' + (v <= 1 ? ' weak' : '') + '">' +
+      '<span class="nm">' + y[1] + '</span>' +
+      '<span class="tr"><i style="width:' + (v / 3 * 100) + '%"></i></span>' +
+      '<span class="lv">' + v + '/3</span></div>';
+  }).join('');
+
+  var idx = CASES.indexOf(c);
+  var prev = CASES[(idx - 1 + CASES.length) % CASES.length];
+  var next = CASES[(idx + 1) % CASES.length];
+  var url = location.origin + location.pathname + '?id=' + c.id;
+  var text = c.name + '：' + c.lesson;
+
+  document.getElementById('detail').innerHTML =
+    '<div class="detail">' +
+      '<a class="crumb" href="dead.html">← 全部十个</a>' +
+      '<div class="dhead"><div><div class="dname">' + esc(c.name) + '</div>' +
+        '<div class="dyr">' + esc(c.yr) + ' · 死于' + CAUSE_NAME[c.cause] + '</div></div>' +
+        '<div class="share">' +
+          '<button id="copyBtn">复制链接</button>' +
+          '<a target="_blank" rel="noopener" href="https://service.weibo.com/share/share.php?url=' + encodeURIComponent(url) + '&title=' + encodeURIComponent(c.name + ' 是怎么死的') + '">分享到微博</a>' +
+          '<a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text) + '">X</a>' +
+        '</div></div>' +
+      '<div class="dwhy">' + esc(c.why) + '</div>' +
+      '<div class="dyao">' + rows + '</div>' +
+      '<div class="dlesson"><b>教训：</b>' + esc(c.lesson) + '</div>' +
+      '<div class="dsrc">来源：<a href="' + esc(c.src) + '" target="_blank" rel="noopener">' + esc(c.src) + '</a></div>' +
+      '<div class="dcta"><a class="p" href="index.html">跑一次你自己的项目 →</a>' +
+        '<a class="s" href="submit.html">交一份尸检</a></div>' +
+      '<div class="dnav"><a href="dead.html?id=' + prev.id + '">← ' + esc(prev.name) + '</a>' +
+        '<a href="dead.html?id=' + next.id + '">' + esc(next.name) + ' →</a></div>' +
+    '</div>';
+
+  document.title = c.name + ' 是怎么死的 · 程序员逆天卦沙盘';
+
+  var btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', function(){
+    var done = function(){ btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制链接'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done);
+    else { window.prompt('复制这个链接', url); }
+  });
+}
+
+function route(){
+  var id = new URLSearchParams(location.search).get('id');
+  var c = id && CASES.filter(function(x){ return x.id === id; })[0];
+  var grid = document.getElementById('grid');
+  var tabs = document.getElementById('tabs');
+  var detail = document.getElementById('detail');
+
+  if (c) {
+    var hero = document.querySelector('.hero');
+    if (hero) hero.style.display = 'none';
+    grid.style.display = 'none';
+    tabs.style.display = 'none';
+    detail.style.display = 'block';
+    renderDetail(c);
+  } else {
+    var h = document.querySelector('.hero');
+    if (h) h.style.display = 'block';
+    detail.style.display = 'none';
+    grid.style.display = 'grid';
+    tabs.style.display = 'flex';
+    document.title = '十个已经死掉的项目 · 程序员逆天卦沙盘';
+    renderTabs();
+    renderGrid();
+  }
 }
 
 document.getElementById('tabs').addEventListener('click', function(e){
@@ -199,11 +316,11 @@ document.getElementById('tabs').addEventListener('click', function(e){
   if (!b) return;
   filter = b.dataset.f;
   renderTabs();
-  render();
+  renderGrid();
 });
 
-renderTabs();
-render();
+window.addEventListener('popstate', route);
+route();
 </script>
 </body>
 </html>
