@@ -82,3 +82,22 @@ CREATE TABLE IF NOT EXISTS reminders (
   UNIQUE (code, device_id, kind)
 );
 CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(sent_at, due_at);
+
+-- 案例征集（用户投稿的复盘）
+CREATE TABLE IF NOT EXISTS case_submissions (
+  id TEXT PRIMARY KEY,
+  title TEXT,
+  summary TEXT,
+  started TEXT,
+  ended TEXT,
+  outcome TEXT,          -- alive | dead | half | running
+  cause TEXT,            -- demo | trust | cost | dist | dep | burn
+  weak_yao TEXT,
+  lesson TEXT,
+  visibility TEXT DEFAULT 'anon',   -- named | anon | private
+  contact TEXT,
+  device_id TEXT,
+  status TEXT DEFAULT 'pending',    -- pending | published | rejected
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_case_status ON case_submissions(status, created_at);

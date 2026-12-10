@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交一份尸检 · 程序员逆天卦沙盘</title>
+<style>
+:root{
+  --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
+  --red:#C3272B; --gold:#B8935A; --green:#2A7553;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(26,28,33,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.back{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;background:#fff}
+.hero{padding:46px 0 18px}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:42px;margin:12px 0 10px;letter-spacing:.02em}
+.hero p{margin:0;color:var(--dim);font-size:14.5px;max-width:660px}
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:20px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin-bottom:6px}
+.field .hint{font-size:11px;color:var(--dim);margin-top:4px}
+input[type=text],input[type=email],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;font-family:var(--sans);background:#FAF8F3;color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#4A443A;margin:6px 0 18px}
+.check input{margin-top:4px}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:var(--red);font-size:12.5px;margin-top:10px;min-height:18px}
+.side .box{background:#FFFDF6;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 18px;font-size:13px;color:#4A443A}
+.side .box b{color:var(--ink)}
+.side h3{font-family:var(--serif);font-size:18px;margin:0 0 10px}
+.side .li{font-size:12.5px;color:var(--dim);margin-top:10px}
+.side .li::before{content:'· ';color:var(--red);font-weight:700}
+.ok{text-align:center;padding:26px 8px}
+.ok .big{font-family:var(--serif);font-size:30px;margin-bottom:8px}
+.ok .id{font-family:var(--mono);font-size:12px;color:var(--dim);margin:10px 0 18px}
+.ok .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ok .links a{text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:13px;color:var(--ink);background:#FAF8F3}
+.ok .links a.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+</style>
+<script>window.DL_API = 'https://deadlab-sandbox.yepinggu6.workers.dev';</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="seal">逆</span><b>程序员逆天卦沙盘</b><span>DEADLAB</span></a>
+    <a class="back" href="dead.html">← 看别人的尸检</a>
+  </div>
+
+  <section class="hero">
+    <div class="k">SUBMIT / 交一份尸检</div>
+    <h1>你的项目死了，别人的才不会</h1>
+    <p>我们只收集一件事：真死过的项目，和它真正的死因。你写 200 字，我们把它变成别人能少踩的坑。</p>
+  </section>
+
+  <div class="layout">
+    <div class="card" id="formCard">
+      <div class="field">
+        <label>项目名（可以用代号）</label>
+        <input id="f-title" type="text" maxlength="60" placeholder="例：外贸合规台 / 某个 AI 记账 App">
+      </div>
+
+      <div class="field">
+        <label>一句话说清它是什么 *</label>
+        <textarea id="f-summary" maxlength="400" placeholder="给谁、解决什么问题、大概怎么收费。别写商业计划书，写人话。"></textarea>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>开始</label>
+          <input id="f-started" type="text" maxlength="20" placeholder="2023-06">
+        </div>
+        <div class="field">
+          <label>结束 / 现在</label>
+          <input id="f-ended" type="text" maxlength="20" placeholder="2024-11">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>结局 *</label>
+          <select id="f-outcome">
+            <option value="dead">已经死了</option>
+            <option value="half">半死（还在，但不长了）</option>
+            <option value="alive">还活着，还在长</option>
+            <option value="running">还在跑，结果未知</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>最主要的死因</label>
+          <select id="f-cause">
+            <option value="">说不清 / 还没死</option>
+            <option value="demo">需求：没人真的需要</option>
+            <option value="trust">信任：用户不敢用</option>
+            <option value="cost">经济：越用越亏</option>
+            <option value="dist">分发：没人知道它存在</option>
+            <option value="dep">依赖：上游把你吃掉</option>
+            <option value="burn">续航：你撑不住了</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>回头来看，哪一爻最弱</label>
+        <select id="f-weak">
+          <option value="">不确定</option>
+          <option value="need">需求</option>
+          <option value="cap">能力</option>
+          <option value="econ">经济</option>
+          <option value="dist">分发</option>
+          <option value="dep">依赖</option>
+          <option value="stam">续航</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>最该早点知道的一件事</label>
+        <textarea id="f-lesson" maxlength="600" placeholder="如果只能给当时的自己留一句话，会是什么？"></textarea>
+        <div class="hint">这段话会出现在案例页上，尽量具体（数字、时间点、信号）。</div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>能否公开</label>
+          <select id="f-visibility">
+            <option value="anon">匿名公开（推荐）</option>
+            <option value="named">可以实名 / 放链接</option>
+            <option value="private">仅内部参考，别公开</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>联系方式（可选）</label>
+          <input id="f-contact" type="text" maxlength="120" placeholder="邮箱或微信，方便回访细节">
+        </div>
+      </div>
+
+      <label class="check">
+        <input id="f-consent" type="checkbox">
+        <span>我同意 DEADLAB 在脱敏后使用这份复盘（可要求删除）。</span>
+      </label>
+
+      <button class="btn" id="submitBtn">提交尸检</button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="card ok" id="okCard" style="display:none">
+      <div class="big">收下了。</div>
+      <p style="color:var(--dim);font-size:13.5px;margin:0">我们会先读一遍，再决定要不要把它放进案例库。</p>
+      <div class="id" id="okId"></div>
+      <div class="links">
+        <a class="primary" href="index.html">去跑一次你自己的项目 →</a>
+        <a href="dead.html">看十个已死的项目</a>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="box">
+        <h3>为什么找你要</h3>
+        公开案例（Quibi、ofo）谁都能查，抄不出差别。<br>
+        <b>你的数字、你的信号、你踩的那个坑</b>，才没人有。<br><br>
+        我们不会写「某某公司」，除非你允许。
+      </div>
+      <div class="li">每份投稿人工读一遍，不会自动发布。</div>
+      <div class="li">默认匿名，随时可要求删除。</div>
+      <div class="li">不收集 IP，只记设备去重。</div>
+      <div class="li">一小时只能提交一份，防止刷。</div>
+    </div>
+  </div>
+
+  <footer>
+    <div><a href="index.html">沙盘</a><a href="dead.html">尸检报告</a><a href="market.html">赛道基准</a><a href="ledger.html">账本</a></div>
+    <span>不是预测，是压力测试。</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var API = (window.DL_API || '').replace(/\/+$/, '');
+  var btn = document.getElementById('submitBtn');
+  var err = document.getElementById('err');
+
+  function deviceId(){
+    try{
+      var d = localStorage.getItem('dl_device_id');
+      if(!d){ d = 'd_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); localStorage.setItem('dl_device_id', d); }
+      return d;
+    }catch(e){ return 'anon'; }
+  }
+  function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  btn.addEventListener('click', function(){
+    err.textContent = '';
+    var summary = val('f-summary');
+    if (summary.length < 10) { err.textContent = '先用一句话说清它是什么（至少 10 个字）'; return; }
+    if (!document.getElementById('f-consent').checked) { err.textContent = '需要勾选同意，我们才能使用这份复盘'; return; }
+
+    var payload = {
+      title: val('f-title'),
+      summary: summary,
+      started: val('f-started'),
+      ended: val('f-ended'),
+      outcome: val('f-outcome'),
+      cause: val('f-cause'),
+      weak_yao: val('f-weak'),
+      lesson: val('f-lesson'),
+      visibility: val('f-visibility'),
+      contact: val('f-contact'),
+      device_id: deviceId(),
+      consent: true
+    };
+
+    if (!API) {
+      err.innerHTML = '后端未配置。<a href="mailto:yepinggu6@gmail.com?subject=DEADLAB%20%E5%B0%B8%E6%A3%80%E6%8A%A5%E5%91%8A&body=' +
+        encodeURIComponent(summary + '\n\n' + payload.lesson) + '">改用邮件投稿 →</a>';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+
+    fetch(API + '/api/case/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) {
+          document.getElementById('formCard').style.display = 'none';
+          document.getElementById('okCard').style.display = 'block';
+          document.getElementById('okId').textContent = '编号 ' + j.id;
+          try { localStorage.setItem('dl_last_case', j.id); } catch(e){}
+          return;
+        }
+        err.textContent = (j && j.error) || '提交失败，稍后再试';
+      })
+      .catch(function(){
+        err.innerHTML = '网络不通。<a href="mailto:yepinggu6@gmail.com?subject=DEADLAB%20%E5%B0%B8%E6%A3%80%E6%8A%A5%E5%91%8A&body=' +
+          encodeURIComponent(summary + '\n\n' + payload.lesson) + '">改用邮件投稿 →</a>';
+      })
+      .finally(function(){
+        btn.disabled = false;
+        btn.textContent = '提交尸检';
+      });
+  });
+})();
+</script>
+</body>
+</html>

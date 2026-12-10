@@ -312,6 +312,58 @@ export default {
         return new Response('已退订 / Unsubscribed', { headers: { ...cors, 'Content-Type': 'text/plain;charset=UTF-8' } });
       }
 
+      // 9. 案例征集
+      if (path === '/api/case/submit' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const clean = (s, n) => String(s || '').trim().slice(0, n);
+
+        const summary = clean(b.summary, 400);
+        const lesson = clean(b.lesson, 600);
+        if (summary.length < 10) return json({ ok: false, error: '先用一句话说清它是什么（至少 10 个字）' }, 400);
+        if (!b.consent) return json({ ok: false, error: '需要同意我们使用这份复盘' }, 400);
+
+        const did = clean(b.device_id, 64) || 'anon';
+        const last = await env.DB.prepare(
+          'SELECT created_at FROM case_submissions WHERE device_id = ? ORDER BY created_at DESC LIMIT 1'
+        ).bind(did).first();
+        if (last && Date.now() - last.created_at < 3600e3) {
+          return json({ ok: false, error: '一小时只能提交一次，改好了再来' }, 429);
+        }
+
+        const id = 'c_' + randomHex(10);
+        await env.DB.prepare(
+          `INSERT INTO case_submissions
+           (id, title, summary, started, ended, outcome, cause, weak_yao, lesson, visibility, contact, device_id, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
+        ).bind(
+          id,
+          clean(b.title, 60),
+          summary,
+          clean(b.started, 20),
+          clean(b.ended, 20),
+          clean(b.outcome, 20),
+          clean(b.cause, 20),
+          clean(b.weak_yao, 20),
+          lesson,
+          clean(b.visibility, 20) || 'anon',
+          clean(b.contact, 120),
+          did,
+          Date.now()
+        ).run();
+
+        return json({ ok: true, id });
+      }
+
+      // 10. 案例列表（管理员）
+      if (path === '/api/case/list') {
+        const secret = url.searchParams.get('secret') || '';
+        if (!env.CRON_SECRET || secret !== env.CRON_SECRET) return json({ ok: false, error: 'Unauthorized' }, 401);
+        const { results } = await env.DB.prepare(
+          "SELECT id, title, summary, outcome, cause, visibility, contact, created_at FROM case_submissions WHERE status = 'pending' ORDER BY created_at DESC LIMIT 100"
+        ).all();
+        return json({ ok: true, count: results.length, items: results });
+      }
+
       return json({ ok: false, error: 'Not Found' }, 404);
     } catch (err) {
       return json({ ok: false, error: err.message }, 500);
