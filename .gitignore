@@ -12,3 +12,4 @@ mock-events.json
 .secrets.json
 .secrets.local.txt
 .wrangler/
+.publish.env
