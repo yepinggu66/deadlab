@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校准账本 · 程序员逆天卦沙盘</title>
+<style>
+:root{
+  --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
+  --red:#C3272B; --gold:#B8935A; --green:#2A7553;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(26,28,33,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.back{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;background:#fff}
+.hero{padding:44px 0 26px}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:40px;margin:12px 0 8px;letter-spacing:.02em}
+.hero p{margin:0;color:var(--dim);font-size:14px;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 8px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.stat .v{font-family:var(--mono);font-size:30px;letter-spacing:-.03em;margin-top:6px;color:var(--red)}
+.stat .v.small{font-size:18px;color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:22px 0 12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:8px;padding:8px 14px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.rec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rec.due{border-color:rgba(195,39,43,.45);box-shadow:0 0 0 2px rgba(195,39,43,.06)}
+.rec .main{flex:1;min-width:240px}
+.rec .name{font-weight:700;font-size:15px}
+.rec .meta{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:4px;letter-spacing:.02em}
+.rec .pred{font-family:var(--mono);font-size:22px;color:var(--red);flex:0 0 auto}
+.rec .btns{display:flex;gap:6px;flex:0 0 auto}
+.rec .btns button{border:1px solid var(--line);background:#FAF8F3;color:var(--ink);border-radius:7px;padding:7px 12px;font-size:12px;cursor:pointer}
+.rec .btns button.alive:hover{border-color:var(--green);color:var(--green)}
+.rec .btns button.dead:hover{border-color:var(--red);color:var(--red)}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.tag.alive{color:var(--green);border-color:rgba(42,117,83,.4)}
+.tag.dead{color:var(--red);border-color:rgba(195,39,43,.4)}
+.tag.due{color:var(--red);border-color:rgba(195,39,43,.4);background:rgba(195,39,43,.06)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:44px 20px;text-align:center;color:var(--dim)}
+.empty a{color:var(--red)}
+.note{margin-top:26px;border-left:3px solid var(--gold);background:#FFFDF6;padding:14px 18px;font-size:13px;color:#4A443A;border-radius:0 10px 10px 0}
+.note b{color:var(--ink)}
+.tools{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.tools button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:12px;cursor:pointer;color:var(--ink)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="seal">逆</span><b>程序员逆天卦沙盘</b><span>DEADLAB</span></a>
+    <a class="back" href="index.html">← 回到沙盘</a>
+  </div>
+
+  <section class="hero">
+    <div class="k">LEDGER / 校准账本</div>
+    <h1>我们说 70% 的事，实际发生了多少次</h1>
+    <p>每一条都是你当初存下的预测。到期后回填一次，它就变成这个工具唯一的证据。</p>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs">
+    <button data-f="all" class="on">全部</button>
+    <button data-f="due">已到期待对账</button>
+    <button data-f="pending">待对账</button>
+    <button data-f="resolved">已对账</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="note">
+    <b>校准分怎么算。</b>对每条已对账的存证，用预测存活率与实际结果（活=1 / 死=0）算平方误差，取平均，
+    再用 100 减去它。全猜 50% 的分数是 75；猜得越准越接近 100，越离谱越低。<br>
+    <b>样本少于 5 条时不要引用这个数</b>——它只是告诉你方向，不足以证明任何事。
+  </div>
+
+  <div class="tools">
+    <button id="exportBtn">导出 JSON</button>
+    <button id="clearResolvedBtn">清除已对账记录</button>
+  </div>
+
+  <footer>
+    <div><a href="index.html">沙盘</a><a href="pricing.html">定价</a><a href="report.html">报告</a><a href="cases.html">案例</a></div>
+    <span>不是预测，是压力测试。</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var LS = 'ntg_deadlab_v4';
+  var filter = 'all';
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function load(){ try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch(e){ return []; } }
+  function save(rs){ try { localStorage.setItem(LS, JSON.stringify(rs)); } catch(e){} }
+  function daysLeft(due){
+    var t = new Date(due).getTime();
+    if (isNaN(t)) return null;
+    return Math.ceil((t - Date.now()) / 864e5);
+  }
+
+  function stats(rs){
+    var resolved = rs.filter(function(r){ return r.status === 'alive' || r.status === 'dead'; });
+    var alive = resolved.filter(function(r){ return r.status === 'alive'; }).length;
+    var box = document.getElementById('stats');
+    if (!resolved.length){
+      box.innerHTML =
+        '<div class="stat"><div class="k">存 证</div><div class="v">' + rs.length + '</div></div>' +
+        '<div class="stat"><div class="k">已 对 账</div><div class="v">0</div></div>' +
+        '<div class="stat"><div class="k">校 准 分</div><div class="v small">—</div></div>' +
+        '<div class="stat"><div class="k">平 均 预 测</div><div class="v small">—</div></div>';
+      return;
+    }
+    var b = resolved.reduce(function(a, r){ return a + Math.pow((r.s12/100) - (r.status === 'alive' ? 1 : 0), 2); }, 0) / resolved.length;
+    var score = Math.round((1 - b) * 100);
+    var avg = Math.round(resolved.reduce(function(a, r){ return a + (r.s12 || 0); }, 0) / resolved.length);
+    box.innerHTML =
+      '<div class="stat"><div class="k">存 证</div><div class="v">' + rs.length + '</div></div>' +
+      '<div class="stat"><div class="k">已 对 账</div><div class="v">' + resolved.length + '</div></div>' +
+      '<div class="stat"><div class="k">校 准 分' + (resolved.length < 5 ? '（样本少）' : '') + '</div><div class="v">' + score + '</div></div>' +
+      '<div class="stat"><div class="k">平均预测 / 实际存活</div><div class="v small">' + avg + '% / ' + alive + ' 条（' + Math.round(alive / resolved.length * 100) + '%）</div></div>';
+  }
+
+  function render(){
+    var rs = load();
+    stats(rs);
+    var now = Date.now();
+    var view = rs.filter(function(r){
+      var pending = r.status !== 'alive' && r.status !== 'dead';
+      var late = pending && new Date(r.due).getTime() < now;
+      if (filter === 'due') return late;
+      if (filter === 'pending') return pending;
+      if (filter === 'resolved') return !pending;
+      return true;
+    }).sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
+
+    var box = document.getElementById('list');
+    if (!view.length){
+      box.innerHTML = rs.length
+        ? '<div class="empty">这个筛选下没有记录。</div>'
+        : '<div class="empty">还没有存证。<br><br><a href="index.html">先去跑一次，结果页点「存下这次推演」→</a></div>';
+      return;
+    }
+
+    box.innerHTML = view.map(function(r){
+      var pending = r.status !== 'alive' && r.status !== 'dead';
+      var left = daysLeft(r.due);
+      var late = pending && left !== null && left <= 0;
+      var state = !pending
+        ? '<span class="tag ' + (r.status === 'alive' ? 'alive' : 'dead') + '">' + (r.status === 'alive' ? '活 着' : '已 死') + '</span>'
+        : (late ? '<span class="tag due">已到期 · 待对账</span>' : '<span class="tag">还有 ' + left + ' 天</span>');
+      var btns = pending
+        ? '<div class="btns"><button class="alive" data-id="' + esc(r.id) + '" data-st="alive">活着</button><button class="dead" data-id="' + esc(r.id) + '" data-st="dead">已死</button></div>'
+        : '<div class="btns"><button data-id="' + esc(r.id) + '" data-st="pending">撤回</button></div>';
+      return '<div class="rec ' + (late ? 'due' : '') + '">' +
+        '<div class="pred">' + (r.s12 == null ? '—' : r.s12 + '%') + '</div>' +
+        '<div class="main"><div class="name">' + esc(r.project) + '</div>' +
+          '<div class="meta">' + esc(r.hex) + ' · ' + esc(r.cause) + ' · 存于 ' + esc(r.date) + ' · 到期 ' + esc(r.due) + '</div></div>' +
+        state + btns + '</div>';
+    }).join('');
+  }
+
+  document.getElementById('list').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    var rs = load();
+    var r = rs.find(function(x){ return String(x.id) === String(btn.dataset.id); });
+    if (!r) return;
+    r.status = btn.dataset.st;
+    save(rs);
+    render();
+  });
+
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      filter = b.dataset.f;
+      render();
+    });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var data = JSON.stringify(load(), null, 2);
+    var a = document.createElement('a');
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(data);
+    a.download = 'deadlab-ledger.json';
+    a.click();
+  });
+
+  document.getElementById('clearResolvedBtn').addEventListener('click', function(){
+    if (!confirm('只删除已对账的记录，确定？')) return;
+    var rs = load().filter(function(r){ return r.status !== 'alive' && r.status !== 'dead'; });
+    save(rs);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

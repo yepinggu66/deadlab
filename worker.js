@@ -341,7 +341,7 @@ function buildMail(r, env) {
       <p>90 天前，你在逆天卦沙盘里推演过一个项目。</p>
       <p>现在它大概率已经有结果了——成了、黄了、或者半死不活。</p>
       <p>回来点一下「活着 / 已死」，我们会把它算进校准分：<b>我们说 70% 的事，实际发生了多少次。</b></p>
-      <p><a href="${site}/" style="background:#C3272B;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">回去对账 →</a></p>
+      <p><a href="${site}/ledger.html" style="background:#C3272B;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">回去对账 →</a></p>
       <p style="color:#6B6459;font-size:13px">这一步对你没有成本，但它决定了这个工具以后还敢不敢说真话。</p>
       ${footer}</div>`,
   };
