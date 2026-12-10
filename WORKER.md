@@ -107,6 +107,54 @@ curl -X POST https://deadlab-sandbox.xxx.workers.dev/api/verify \
 再跑一次同样的命令，`remaining` 应该还是 0 且不报错（同设备重复激活不扣次数）。
 换一个 `device_id` 再跑，应该返回 `reason:"limit"`（单次卡只能一台设备）。
 
+## 支付自动发码
+
+在支付平台填 webhook 地址：
+
+```
+https://deadlab-sandbox.xxx.workers.dev/api/webhook/pay?secret=<WEBHOOK_SECRET>
+```
+
+也可以把 secret 放 header：`X-Webhook-Secret: <WEBHOOK_SECRET>`。
+
+**支持三种形状**：
+
+| 平台 | 订单号 | 邮箱 | 金额 |
+|---|---|---|---|
+| 面包多 / 通用 | `order_id` / `out_trade_no` / `id` | `email` / `buyer_email` | `amount` / `price` / `total_amount` |
+| 爱发电 | `data.order.out_trade_no` | `remark` 里写的邮箱 | `data.order.total_amount` |
+| Stripe（自定义） | `order_id` | `email` | `amount`（超过 5000 自动当分处理） |
+
+**档位判定**（按顺序）：
+
+1. 显式 `plan` 字段（`single` / `pro` / `team`）
+2. 标题关键词：工作坊/团队 → team；年卡/会员 → pro；单次/报告 → single
+3. 金额：≥1000 → team，≥50 → pro，>0 → single
+
+**行为**：
+
+- 同一 `order_id` 重复回调 → 返回同一张卡密，不重复发信
+- 有邮箱且配了 `RESEND_API_KEY` → 直接发码（含一键激活链接）
+- 没邮箱 → 响应里带 `code`，你手动转发给买家
+- 爱发电会收到 `{"ec":200,"em":""}`
+
+**自测**：
+
+```bash
+curl -X POST "https://deadlab-sandbox.xxx.workers.dev/api/webhook/pay?secret=$WEBHOOK_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"order_id":"test-001","email":"me@example.com","amount":9.9,"title":"单次报告"}'
+```
+
+**注意**：爱发电不提供买家邮箱，所以要在商品页写「付款备注填邮箱」。
+`remark` 里是合法邮箱时会被自动识别。
+
+回归测试（改 webhook 前后都跑一次）：
+
+```bash
+node test/webhook.test.mjs
+```
+
 ## 埋点
 
 前端已接四个事件：`cast` / `result` / `paywall_open` / `activate_success`。

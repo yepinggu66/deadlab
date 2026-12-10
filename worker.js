@@ -114,32 +114,57 @@ export default {
         });
       }
 
-      // 2. Payment Webhook (Stripe / Lemon Squeezy / Mianbaoduo / Afdian)
+      // 2. Payment Webhook（面包多 / 爱发电 / Stripe / 通用）
       if (path === '/api/webhook/pay' && request.method === 'POST') {
         const secret = request.headers.get('X-Webhook-Secret') || url.searchParams.get('secret');
-        if (secret !== env.WEBHOOK_SECRET) return json({ ok: false, error: 'Unauthorized' }, 401);
+        if (!env.WEBHOOK_SECRET || secret !== env.WEBHOOK_SECRET) {
+          return json({ ok: false, error: 'Unauthorized' }, 401);
+        }
 
-        const body = await request.json();
-        const orderId = String(body.order_id || body.id || '');
-        const plan = body.plan || 'pro';
-        const email = body.email || '';
-        const maxUses = plan === 'team' ? 5 : plan === 'pro' ? 2 : 1;
+        const body = await request.json().catch(() => ({}));
+        const order = normalizeOrder(body);
 
-        if (!orderId) return json({ ok: false, error: 'Missing order_id' }, 400);
+        // 爱发电要求返回 ec/em，且对无关事件一律 200
+        if (order.provider === 'afdian' && !order.orderId) return json({ ec: 200, em: '' });
 
-        const existing = await env.DB.prepare('SELECT code FROM licenses WHERE order_id = ?')
-          .bind(orderId)
+        if (!order.orderId) return json({ ok: false, error: 'Missing order_id' }, 400);
+
+        const existing = await env.DB.prepare('SELECT code, plan FROM licenses WHERE order_id = ?')
+          .bind(order.orderId)
           .first();
-        if (existing) return json({ ok: true, code: existing.code, duplicated: true });
+        if (existing) {
+          return order.provider === 'afdian'
+            ? json({ ec: 200, em: '' })
+            : json({ ok: true, code: existing.code, plan: existing.plan, duplicated: true });
+        }
 
-        const newCode = `DL-${plan.toUpperCase()}-${randomHex(6)}`;
+        const plan = detectPlan(order);
+        const maxUses = plan === 'team' ? 5 : plan === 'pro' ? 2 : 1;
+        const prefix = plan === 'team' ? 'TEAM' : plan === 'pro' ? 'ANN' : 'RPT';
+        const newCode = `${prefix}-${rand4()}-${rand4()}`;
+
         await env.DB.prepare(
           'INSERT INTO licenses (code, plan, max_uses, used_count, order_id, buyer_email, created_at) VALUES (?, ?, ?, 0, ?, ?, ?)'
         )
-          .bind(newCode, plan, maxUses, orderId, email, Date.now())
+          .bind(newCode, plan, maxUses, order.orderId, order.email, Date.now())
           .run();
 
-        return json({ ok: true, code: newCode, plan, max_uses: maxUses });
+        let mailed = false;
+        if (order.email && env.RESEND_API_KEY) {
+          mailed = await sendEmail(env, order.email, codeMailSubject(plan), codeMailHtml(newCode, plan, env));
+        }
+
+        if (order.provider === 'afdian') return json({ ec: 200, em: '' });
+
+        return json({
+          ok: true,
+          code: newCode,
+          plan,
+          max_uses: maxUses,
+          email: order.email || null,
+          mailed,
+          activate_url: (env.SITE_URL || 'https://pingguye.cn/deadlab') + '/report.html?code=' + encodeURIComponent(newCode),
+        });
       }
 
       // 3. Cloud Project Sync (Replaces localStorage-only storage)
@@ -398,6 +423,79 @@ async function runReminders(env, dry) {
     else failed++;
   }
   return { dry: false, sent, failed, pending: pending.length };
+}
+
+function normalizeOrder(body) {
+  const b = body || {};
+  const isAfdian = !!(b.data && b.data.order);
+  const d = isAfdian ? b.data.order : (b.data && typeof b.data === 'object' ? b.data : b);
+
+  const pick = (...keys) => {
+    for (const k of keys) {
+      const v = d[k];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    return '';
+  };
+
+  const isMail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || '').trim());
+  const rawEmail = pick('email', 'buyer_email', 'payer_email', 'customer_email');
+  const remark = pick('remark', 'note', 'message');
+  const email = isMail(rawEmail) ? rawEmail.trim() : (isMail(remark) ? remark.trim() : '');
+
+  const amountRaw = pick('amount', 'price', 'total_amount', 'total', 'money');
+  let amount = parseFloat(String(amountRaw).replace(/[^\d.]/g, '')) || 0;
+  if (amount > 5000) amount = amount / 100;
+
+  return {
+    provider: String(b.provider || (isAfdian ? 'afdian' : 'generic')).toLowerCase(),
+    orderId: pick('out_trade_no', 'order_id', 'orderId', 'trade_no', 'id'),
+    email,
+    amount,
+    title: pick('product_name', 'title', 'product', 'goods_name', 'plan_name'),
+    planRaw: pick('plan', 'tier'),
+  };
+}
+
+function detectPlan(o) {
+  const p = String(o.planRaw || '').toLowerCase();
+  if (p === 'single' || p === 'report') return 'single';
+  if (p === 'pro' || p === 'annual' || p === 'lifetime') return 'pro';
+  if (p === 'team') return 'team';
+
+  const t = String(o.title || '');
+  if (/工作坊|团队|team/i.test(t)) return 'team';
+  if (/年卡|年度|会员|annual|pro/i.test(t)) return 'pro';
+  if (/单次|报告|report/i.test(t)) return 'single';
+
+  if (o.amount >= 1000) return 'team';
+  if (o.amount >= 50) return 'pro';
+  if (o.amount > 0) return 'single';
+  return 'pro';
+}
+
+function rand4() {
+  return randomHex(4).toUpperCase();
+}
+
+function planLabel(plan) {
+  return plan === 'single' ? '单次报告（7 天）' : plan === 'team' ? '团队工作坊' : '年度会员（365 天）';
+}
+
+function codeMailSubject(plan) {
+  return '你的' + planLabel(plan) + '激活码';
+}
+
+function codeMailHtml(code, plan, env) {
+  const site = env.SITE_URL || 'https://pingguye.cn/deadlab';
+  const url = site + '/report.html?code=' + encodeURIComponent(code);
+  return `<div style="font-family:-apple-system,'PingFang SC',sans-serif;max-width:560px;color:#1A1C21;line-height:1.8">
+    <p>付款已收到。这是你的激活码：</p>
+    <p style="font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:2px;background:#F6F4ED;border:1px solid #E4E6EB;padding:14px 18px;border-radius:10px;display:inline-block">${code}</p>
+    <p>档位：<b>${planLabel(plan)}</b></p>
+    <p><a href="${url}" style="background:#1A1C21;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">点这里自动激活 →</a></p>
+    <p style="color:#6B6459;font-size:13px">也可以把激活码粘到沙盘的解锁框里。每个码绑定一台设备；换电脑请回信，我们帮你解绑。</p>
+  </div>`;
 }
 
 async function verifyAuthHeader(request, secret) {  const auth = request.headers.get('Authorization') || '';
