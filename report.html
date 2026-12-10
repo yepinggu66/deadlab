@@ -337,6 +337,7 @@ if(!pick.options.length){
       </div>
     </div>
     <div class="qr" id="qr">把收款码放这里<br><span style="font-size:11px">把图片存成 assets/pay.png 就会自动显示</span></div>
+    <input id="emailIn" type="email" placeholder="邮箱（可选，单次报告到期前提醒你）" autocomplete="email" spellcheck="false" style="text-transform:none;letter-spacing:0;margin-bottom:8px">
     <input id="codeIn" placeholder="DL-XXXX-XXXX" autocomplete="off" spellcheck="false">
     <div class="err" id="payErr"></div>
     <div class="row">
@@ -371,11 +372,11 @@ if(!pick.options.length){
       }).catch(function(){});
     }catch(e){}
   }
-  function apiVerify(code){
+  function apiVerify(code, email){
     if(!API_BASE) return Promise.resolve(null);
     return fetch(API_BASE + '/api/verify', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ code:code, device_id:deviceId() })
+      body: JSON.stringify({ code:code, device_id:deviceId(), email: email || '' })
     }).then(function(r){ return r.json(); }).catch(function(){ return null; });
   }
 
@@ -470,7 +471,7 @@ if(!pick.options.length){
       setTimeout(function(){ track('report_print', {}); window.print(); }, 120);
     }
 
-    apiVerify(code).then(function(api){
+    apiVerify(code, (document.getElementById('emailIn') || {}).value || '').then(function(api){
       if(api && api.ok){
         var tier = api.plan === 'single' ? 'report' : (api.plan === 'lifetime' ? 'lifetime' : 'annual');
         applyTier(tier, api.token);

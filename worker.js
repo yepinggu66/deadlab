@@ -1,5 +1,8 @@
 /* DEADLAB Commercial Backend — Cloudflare Worker + D1 */
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runReminders(env, false));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -44,7 +47,7 @@ export default {
 
       // 1. License Verification (Replaces public codes.json)
       if (path === '/api/verify' && request.method === 'POST') {
-        const { code, device_id } = await request.json();
+        const { code, device_id, email } = await request.json();
         const cleanCode = (code || '').trim().toUpperCase();
         if (!cleanCode) return json({ ok: false, error: '请输入兑换码 / Please enter license key', reason: 'bad_request' }, 400);
 
@@ -77,6 +80,26 @@ export default {
             .bind(cleanCode, did, Date.now())
             .run();
         }
+
+        // 记录激活 + 排回访（同一码同一设备只排一次）
+        const buyer = String(email || lic.buyer_email || '').trim().slice(0, 120);
+        try {
+          await env.DB.prepare(
+            'INSERT OR IGNORE INTO activations (code, device_id, email, plan, activated_at) VALUES (?, ?, ?, ?, ?)'
+          ).bind(cleanCode, did, buyer, lic.plan, Date.now()).run();
+
+          if (buyer && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer)) {
+            const now = Date.now();
+            if (lic.plan === 'single') {
+              await env.DB.prepare(
+                "INSERT OR IGNORE INTO reminders (code, device_id, email, kind, due_at, status) VALUES (?, ?, ?, 'expiry', ?, 'pending')"
+              ).bind(cleanCode, did, buyer, now + 6 * 864e5).run();
+            }
+            await env.DB.prepare(
+              "INSERT OR IGNORE INTO reminders (code, device_id, email, kind, due_at, status) VALUES (?, ?, ?, 'calibration', ?, 'pending')"
+            ).bind(cleanCode, did, buyer, now + 90 * 864e5).run();
+          }
+        } catch (e) { /* 回访排期失败不影响激活 */ }
 
         const token = await signToken(
           { code: lic.code, plan: lic.plan, did, exp: Date.now() + 30 * 86400 * 1000 },
@@ -242,6 +265,28 @@ export default {
         });
       }
 
+      // 7. 回访：手动触发 / 定时触发共用；未配 RESEND_API_KEY 时只返回待发列表（dry run）
+      if (path === '/api/cron/reminders') {
+        const secret = url.searchParams.get('secret') || '';
+        if (!env.CRON_SECRET || secret !== env.CRON_SECRET) {
+          return json({ ok: false, error: 'Unauthorized' }, 401);
+        }
+        const dry = url.searchParams.get('dry') === '1';
+        const result = await runReminders(env, dry);
+        return json({ ok: true, ...result });
+      }
+
+      // 8. 退订
+      if (path === '/api/unsubscribe') {
+        const c = (url.searchParams.get('c') || '').toUpperCase();
+        const d = url.searchParams.get('d') || '';
+        if (!c || !d) return json({ ok: false, error: 'bad params' }, 400);
+        await env.DB.prepare("UPDATE reminders SET status = 'cancelled' WHERE code = ? AND device_id = ?")
+          .bind(c, d)
+          .run();
+        return new Response('已退订 / Unsubscribed', { headers: { ...cors, 'Content-Type': 'text/plain;charset=UTF-8' } });
+      }
+
       return json({ ok: false, error: 'Not Found' }, 404);
     } catch (err) {
       return json({ ok: false, error: err.message }, 500);
@@ -265,8 +310,97 @@ async function signToken(payload, secret) {
   return `${data}.${sig}`;
 }
 
-async function verifyAuthHeader(request, secret) {
-  const auth = request.headers.get('Authorization') || '';
+function maskEmail(e) {
+  const s = String(e || '');
+  const at = s.indexOf('@');
+  if (at < 1) return '***';
+  return s.slice(0, 1) + '***' + s.slice(at);
+}
+
+function buildMail(r, env) {
+  const site = env.SITE_URL || 'https://pingguye.cn/deadlab';
+  const unsub = (env.API_URL || '') + '/api/unsubscribe?c=' + encodeURIComponent(r.code) + '&d=' + encodeURIComponent(r.device_id);
+  const footer = `<p style="color:#8A8F9E;font-size:12px;margin-top:28px">不想再收到？<a href="${unsub}" style="color:#8A8F9E">点这里退订</a></p>`;
+
+  if (r.kind === 'expiry') {
+    return {
+      subject: '你的单次报告明天到期',
+      html: `<div style="font-family:-apple-system,'PingFang SC',sans-serif;max-width:560px;color:#1A1C21;line-height:1.8">
+        <p>你 6 天前解锁的那份推演，明天到期。</p>
+        <p>如果还没导出，现在去存一份 PDF：</p>
+        <p><a href="${site}/report.html" style="background:#1A1C21;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">打开报告并导出 →</a></p>
+        <p style="color:#6B6459;font-size:13px">到期后仍可继续推演，只是这份报告的导出权限会收回。</p>
+        <p style="color:#6B6459;font-size:13px">如果你会反复用，年费（¥99）比一次次买更划算。</p>
+        ${footer}</div>`,
+    };
+  }
+
+  return {
+    subject: '90 天了，当初那条存证对了吗？',
+    html: `<div style="font-family:-apple-system,'PingFang SC',sans-serif;max-width:560px;color:#1A1C21;line-height:1.8">
+      <p>90 天前，你在逆天卦沙盘里推演过一个项目。</p>
+      <p>现在它大概率已经有结果了——成了、黄了、或者半死不活。</p>
+      <p>回来点一下「活着 / 已死」，我们会把它算进校准分：<b>我们说 70% 的事，实际发生了多少次。</b></p>
+      <p><a href="${site}/" style="background:#C3272B;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">回去对账 →</a></p>
+      <p style="color:#6B6459;font-size:13px">这一步对你没有成本，但它决定了这个工具以后还敢不敢说真话。</p>
+      ${footer}</div>`,
+  };
+}
+
+async function sendEmail(env, to, subject, html) {
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + env.RESEND_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'DEADLAB <noreply@pingguye.cn>',
+        to: [to],
+        subject,
+        html,
+      }),
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function runReminders(env, dry) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, code, device_id, email, kind FROM reminders WHERE status = 'pending' AND due_at <= ? AND email <> '' ORDER BY due_at ASC LIMIT 50"
+  )
+    .bind(Date.now())
+    .all();
+
+  const pending = results || [];
+
+  if (dry || !env.RESEND_API_KEY) {
+    return {
+      dry: true,
+      reason: dry ? 'dry_run' : 'no_resend_key',
+      pending: pending.length,
+      items: pending.map((r) => ({ to: maskEmail(r.email), kind: r.kind })),
+    };
+  }
+
+  let sent = 0;
+  let failed = 0;
+  for (const r of pending) {
+    const mail = buildMail(r, env);
+    const ok = await sendEmail(env, r.email, mail.subject, mail.html);
+    await env.DB.prepare('UPDATE reminders SET sent_at = ?, status = ? WHERE id = ?')
+      .bind(Date.now(), ok ? 'sent' : 'failed', r.id)
+      .run();
+    if (ok) sent++;
+    else failed++;
+  }
+  return { dry: false, sent, failed, pending: pending.length };
+}
+
+async function verifyAuthHeader(request, secret) {  const auth = request.headers.get('Authorization') || '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
   const [data, sig] = token.split('.');
   if (!data || !sig) return null;

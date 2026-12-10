@@ -25,12 +25,30 @@ npx wrangler d1 execute deadlab-db --remote --file=seed-licenses.sql
 
 `seed-licenses.sql` 含明文卡密，**已在 .gitignore 里，别提交**。
 
-## 3. 设两个密钥
+## 3. 设密钥
 
 ```bash
 npx wrangler secret put JWT_SECRET        # 随便一串 32 位以上随机字符
 npx wrangler secret put WEBHOOK_SECRET    # 支付回调校验用，同样随机
+npx wrangler secret put CRON_SECRET       # 手动触发回访队列用
 ```
+
+发邮件还需要（没有就先跳过，回访会走 dry run，不报错）：
+
+```bash
+npx wrangler secret put RESEND_API_KEY    # resend.com 的 key，免费 100 封/天
+```
+
+普通变量写在 `wrangler.toml` 的 `[vars]` 里：
+
+```toml
+[vars]
+SITE_URL  = "https://pingguye.cn/deadlab"
+API_URL   = "https://deadlab-sandbox.xxx.workers.dev"
+MAIL_FROM = "DEADLAB <noreply@pingguye.cn>"
+```
+
+`MAIL_FROM` 的域名必须在 Resend 里验证过，否则发不出去。
 
 ## 4. 部署
 
@@ -42,6 +60,16 @@ npx wrangler deploy
 
 ```
 https://deadlab-sandbox.<你的子域>.workers.dev
+```
+
+`wrangler.toml` 里已配 `[triggers] crons = ["0 1 * * *"]`，部署后每天 UTC 01:00（北京时间 09:00）
+自动跑一次回访队列。
+
+手动触发（可先 dry run 看有没有待发）：
+
+```bash
+curl "https://deadlab-sandbox.xxx.workers.dev/api/cron/reminders?secret=$CRON_SECRET&dry=1"
+curl "https://deadlab-sandbox.xxx.workers.dev/api/cron/reminders?secret=$CRON_SECRET"
 ```
 
 ## 5. 接前端

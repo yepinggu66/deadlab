@@ -1289,6 +1289,7 @@ footer .footer-seal {
     <!-- 激活码输入区域 -->
     <div class="paywall-input-box">
       <label>输入专属激活码 (License Key):</label>
+      <input type="email" id="licenseEmail" placeholder="邮箱（可选，单次报告到期前提醒你）" class="inp" style="width:100%;padding:10px 14px;margin:6px 0 8px;font-family:var(--sans);text-transform:none">
       <div style="display:flex;gap:8px;margin-top:6px">
         <input type="text" id="licenseCodeInput" placeholder="例如: DL-XXXX-XXXX" class="inp" style="padding:10px 14px;font-family:var(--mono);text-transform:uppercase">
         <button class="primary" style="width:auto;padding:10px 20px;white-space:nowrap" onclick="submitLicenseActivation()">立即解锁 →</button>
@@ -1392,12 +1393,12 @@ function track(name, meta){
     }).catch(function(){});
   }catch(e){}
 }
-async function apiVerify(code){
+async function apiVerify(code, email){
   if(!API_BASE) return null;
   try{
     const r = await fetch(API_BASE + '/api/verify', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ code: code, device_id: deviceId() })
+      body: JSON.stringify({ code: code, device_id: deviceId(), email: email || '' })
     });
     const j = await r.json();
     j._status = r.status;
@@ -1572,7 +1573,8 @@ async function submitLicenseActivation() {
   }
 
   // 1) 优先后端校验（一码一用、服务端记账）
-  const api = await apiVerify(code);
+  const emailEl = $("licenseEmail");
+  const api = await apiVerify(code, emailEl ? emailEl.value.trim() : '');
   if (api && api.ok) {
     const tier = api.plan === 'single' ? 'report' : (api.plan === 'lifetime' ? 'lifetime' : 'annual');
     if (tier === 'report') DEADLAB_LICENSE.activateReportPass();
@@ -2355,6 +2357,8 @@ if(DEMO){
     setTimeout(()=>{ const o=$("paywallOverlay"); if(o) o.classList.add("hidden"); }, 600);
     if(location.search.indexOf("pay")>=0) setTimeout(openPaywallModal, 800);
     const _pc = new URLSearchParams(location.search).get("code");
+    const _pe = new URLSearchParams(location.search).get("email");
+    if(_pe){ const el=$("licenseEmail"); if(el) el.value=_pe; }
     if(_pc) setTimeout(()=>{ const el=$("licenseCodeInput"); if(el){ el.value=_pc; submitLicenseActivation(); } }, 900);
   }, 150);
 }

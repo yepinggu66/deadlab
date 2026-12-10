@@ -9,3 +9,7 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "deadlab-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# 每天 09:00（UTC+8）跑一次回访队列
+[triggers]
+crons = ["0 1 * * *"]

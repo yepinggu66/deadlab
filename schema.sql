@@ -58,3 +58,27 @@ CREATE TABLE IF NOT EXISTS events (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_name_time ON events(name, created_at);
+
+-- 激活记录（用于回访）
+CREATE TABLE IF NOT EXISTS activations (
+  code TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  email TEXT DEFAULT '',
+  plan TEXT,
+  activated_at INTEGER NOT NULL,
+  PRIMARY KEY (code, device_id)
+);
+
+-- 回访队列：单次报告 6 天后提醒到期，所有档位 90 天后回访问校准
+CREATE TABLE IF NOT EXISTS reminders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  email TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- 'expiry' | 'calibration'
+  due_at INTEGER NOT NULL,
+  sent_at INTEGER,
+  status TEXT DEFAULT 'pending',   -- pending | sent | failed | skipped | cancelled
+  UNIQUE (code, device_id, kind)
+);
+CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(sent_at, due_at);
