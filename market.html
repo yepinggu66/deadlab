@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛道基准 · 程序员逆天卦沙盘</title>
+<style>
+:root{
+  --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
+  --red:#C3272B; --gold:#B8935A; --green:#2A7553;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(26,28,33,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.back{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;background:#fff}
+.hero{padding:46px 0 20px}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:42px;margin:12px 0 10px;letter-spacing:.02em}
+.hero p{margin:0;color:var(--dim);font-size:14.5px;max-width:660px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:22px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.field{flex:1 1 200px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin-bottom:6px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;font-family:var(--sans);background:#FAF8F3;color:var(--ink)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold)}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:9px;padding:11px 18px;font-size:13.5px;font-weight:700;cursor:pointer}
+.out{margin-top:20px;border-top:1px dashed var(--line);padding-top:18px}
+.big{font-family:var(--mono);font-size:52px;letter-spacing:-.04em;line-height:1}
+.big small{font-size:14px;font-family:var(--sans);color:var(--dim);letter-spacing:0;margin-left:8px}
+.verdict{margin-top:10px;font-size:15px;font-weight:700}
+.verdict.good{color:var(--green)}
+.verdict.bad{color:var(--red)}
+.verdict.mid{color:#8A6D1F}
+.sens{margin-top:14px;font-size:13px;color:var(--dim)}
+.sens b{color:var(--ink)}
+.bar{height:10px;border-radius:5px;background:#EDE8DC;position:relative;margin:18px 0 6px}
+.bar .zone{position:absolute;top:0;bottom:0;background:rgba(184,147,90,.35);border-radius:5px}
+.bar .you{position:absolute;top:-4px;width:3px;height:18px;background:var(--red);border-radius:2px}
+.bar .you::after{content:'你';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--red);font-family:var(--mono)}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}
+th{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim);font-weight:400}
+td.n{font-family:var(--mono)}
+tr.on td{background:#FFF6F5}
+.note{margin-top:26px;border-left:3px solid var(--gold);background:#FFFDF6;padding:14px 18px;font-size:13px;color:#4A443A;border-radius:0 10px 10px 0}
+.note b{color:var(--ink)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="seal">逆</span><b>程序员逆天卦沙盘</b><span>DEADLAB</span></a>
+    <a class="back" href="index.html">← 回到沙盘</a>
+  </div>
+
+  <section class="hero">
+    <div class="k">BENCHMARK / 赛道基准</div>
+    <h1>67% 到底算好还是差</h1>
+    <p>沙盘告诉你「会怎么死」，这里回答「这个数在同类里处在什么位置」。没有基准的百分比，只是一个自我安慰。</p>
+  </section>
+
+  <div class="panel">
+    <div class="row">
+      <div class="field">
+        <label>你的 12 个月存活率</label>
+        <input id="rate" type="number" min="0" max="100" value="67">
+      </div>
+      <div class="field">
+        <label>赛道</label>
+        <select id="track"></select>
+      </div>
+      <button class="btn" id="go">比一比</button>
+    </div>
+
+    <div class="out" id="out"></div>
+  </div>
+
+  <table id="table"></table>
+
+  <div class="note">
+    <b>这些基准是经验值，不是统计结论。</b>公开、可复核的「12 个月存活率」很少，而且各家口径不同（算不算倒闭、算不算被收购）。
+    所以我们给区间、标日期，也允许你直接改——<b>宁可用一个你自己知道的数，也别信一个看起来很精确的数。</b><br><br>
+    <b>怎么用：</b>先看你的数落在区间的哪个位置，再看「如果基准取最低值」时你还剩多少优势。
+    一个经不起悲观假设的优势，本来就不算优势。
+  </div>
+
+  <footer>
+    <div><a href="index.html">沙盘</a><a href="dead.html">尸检报告</a><a href="ledger.html">账本</a><a href="pricing.html">定价</a></div>
+    <span>不是预测，是压力测试。</span>
+  </footer>
+</div>
+
+<script>
+var TRACKS = [
+  { id:'ai',    name:'AI 工具 / 套壳应用', low:20, mid:35, high:50, note:'同质化最快，三个月一波' },
+  { id:'saas',  name:'独立 SaaS / 开发者工具', low:30, mid:45, high:60, note:'有复购，但获客慢' },
+  { id:'media', name:'内容 / 社区', low:15, mid:30, high:45, note:'冷启动靠爆款，衰减快' },
+  { id:'shop',  name:'电商 / 浏览器插件', low:25, mid:40, high:55, note:'单位经济决定生死' },
+  { id:'svc',   name:'外包 / 本地服务', low:45, mid:60, high:75, note:'有现金流，但难规模化' }
+];
+
+var sel = document.getElementById('track');
+sel.innerHTML = TRACKS.map(function(t){ return '<option value="' + t.id + '">' + t.name + '</option>'; }).join('');
+
+var table = document.getElementById('table');
+function renderTable(activeId){
+  table.innerHTML = '<thead><tr><th>赛道</th><th>12 个月存活（低 / 中 / 高，2026-12 整理）</th><th>特征</th></tr></thead><tbody>' +
+    TRACKS.map(function(t){
+      return '<tr class="' + (t.id === activeId ? 'on' : '') + '"><td>' + t.name + '</td>' +
+        '<td class="n">' + t.low + '% / ' + t.mid + '% / ' + t.high + '%</td><td>' + t.note + '</td></tr>';
+    }).join('') + '</tbody>';
+}
+
+function compare(){
+  var rate = Math.max(0, Math.min(100, Number(document.getElementById('rate').value) || 0));
+  var t = TRACKS.filter(function(x){ return x.id === sel.value; })[0];
+  var delta = rate - t.mid;
+  var cls = delta >= 15 ? 'good' : (delta <= -10 ? 'bad' : 'mid');
+  var verdict = delta >= 15
+    ? '明显高于基准。但要先确认：这个数是你自己打的六爻，还是真的？'
+    : (delta >= 0
+      ? '略高于基准，不足以说明什么——换个赛道可能就没了。'
+      : (delta > -10
+        ? '在基准区间内，没有优势。'
+        : '低于基准。别急着优化产品，先看最弱的那一爻。'));
+
+  var lowLeft = rate - t.low;
+  var highLeft = rate - t.high;
+
+  document.getElementById('out').innerHTML =
+    '<div class="big">' + (delta >= 0 ? '+' : '') + delta + '<small>个百分点 vs ' + t.name + ' 的中位（' + t.mid + '%）</small></div>' +
+    '<div class="verdict ' + cls + '">' + verdict + '</div>' +
+    '<div class="bar"><div class="zone" style="left:' + t.low + '%;width:' + (t.high - t.low) + '%"></div>' +
+      '<div class="you" style="left:' + rate + '%"></div></div>' +
+    '<div class="scale"><span>0%</span><span>基准区间 ' + t.low + '–' + t.high + '%</span><span>100%</span></div>' +
+    '<div class="sens">如果行业实际取最低值（' + t.low + '%），你的优势是 <b>' + (lowLeft >= 0 ? '+' : '') + lowLeft + ' 个点</b>；' +
+      '取最高值（' + t.high + '%）则是 <b>' + (highLeft >= 0 ? '+' : '') + highLeft + ' 个点</b>。</div>';
+
+  renderTable(t.id);
+}
+
+document.getElementById('go').addEventListener('click', compare);
+sel.addEventListener('change', compare);
+document.getElementById('rate').addEventListener('keydown', function(e){ if (e.key === 'Enter') compare(); });
+
+var qs = new URLSearchParams(location.search).get('s');
+if (qs) document.getElementById('rate').value = qs;
+
+compare();
+</script>
+</body>
+</html>

@@ -876,6 +876,8 @@ footer .footer-seal {
 
 .band{margin:6px 0 2px;font-size:12.5px;color:#6B6157;line-height:1.7}
 .band b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#8A3B2A;font-size:13px}
+.bench-link{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--gold);text-decoration:none;border-bottom:1px dashed var(--line-gold)}
+.bench-link:hover{color:var(--red)}
 .pending-card{border-style:dashed}
 .pending-card .sec h2{color:#8A8378}
 .paywall-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
@@ -902,6 +904,7 @@ footer .footer-seal {
       <a class="cases-link" href="javascript:void(0)" onclick="openVideoModal()" style="border:1px solid var(--gold);color:var(--gold);font-weight:700">📺 宣传片</a>
       <a class="cases-link" href="import.html" data-i18n="nav.import">导入项目</a>
       <a class="cases-link" href="cases.html" data-i18n="nav.cases">CASE FILES →</a>
+      <a class="cases-link" href="dead.html">尸检</a>
       <a class="cases-link" href="team.html" data-i18n="nav.team">团队</a>
       <a class="cases-link" href="compare.html" data-i18n="nav.compare">对比</a>
       <a class="cases-link" href="pricing.html">定价</a>
@@ -1135,6 +1138,7 @@ footer .footer-seal {
       <div>
         <div class="bignum"><span id="s12">—</span><small>24 个月存活率 / SURVIVAL</small></div>
         <div class="band" id="bandNote" hidden></div>
+        <a class="bench-link" id="benchLink" href="market.html">和赛道基准比一比 →</a>
         <div class="stat-line"><span>中位死亡</span><b id="median">—</b></div>
         <div class="stat-line"><span>活下来的最可能是</span><b id="outcome">—</b></div>
         <div class="stat-line"><span>推演编号</span><b id="simId">—</b></div>
@@ -1251,7 +1255,7 @@ footer .footer-seal {
         <span class="footer-title">程序员逆天卦-沙盘 · DEADLAB</span>
       </div>
       <div class="fnav">
-        <a href="index.html">沙盘</a><a href="import.html">导入</a><a href="cases.html">案例</a><a href="library.html">案例库</a>
+        <a href="index.html">沙盘</a><a href="import.html">导入</a><a href="cases.html">案例</a><a href="dead.html">尸检</a><a href="market.html">赛道</a><a href="library.html">案例库</a>
         <a href="team.html">团队</a><a href="compare.html">对比</a><a href="pricing.html">定价</a><a href="report.html">报告</a><a href="api.html">API</a>
       </div>
     </div>
@@ -1757,6 +1761,7 @@ function renderResult(){
   } else {
     bn.hidden = true;
   }
+  const bl = $("benchLink"); if(bl) bl.href = "market.html?s=" + Math.round(r.s[12]*100);
   $("median").textContent = r.median >= 24 ? "活过 24 个月" : "第 " + r.median + " 个月";
   $("outcome").textContent = r.survivors ? r.outTop[0] + " " + Math.round(r.outTop[1]/r.survivors*100) + "%" : "没有幸存者";
   $("simId").textContent = "#" + state.simId;

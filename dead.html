@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十个已经死掉的项目 · 程序员逆天卦沙盘</title>
+<style>
+:root{
+  --paper:#F8F5EC; --ink:#1A1C21; --dim:#6B6459; --line:rgba(26,28,33,.14);
+  --red:#C3272B; --gold:#B8935A; --green:#2A7553;
+  --serif:"Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(26,28,33,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.back{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;background:#fff}
+.hero{padding:46px 0 22px}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:42px;margin:12px 0 10px;letter-spacing:.02em}
+.hero p{margin:0;color:var(--dim);font-size:14.5px;max-width:660px}
+.tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:8px;padding:7px 13px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card .name{font-family:var(--serif);font-size:20px;font-weight:600}
+.card .yr{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.card .cause{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid rgba(195,39,43,.35);color:var(--red);background:rgba(195,39,43,.05);white-space:nowrap}
+.card .why{font-size:13.5px;color:#4A443A}
+.card .lesson{border-left:3px solid var(--gold);padding:6px 0 6px 12px;font-size:13px;color:#3A3428;background:#FFFDF6}
+.card .lesson b{color:var(--ink)}
+.yao{display:flex;gap:6px;align-items:flex-end;margin-top:2px}
+.yao .y{flex:1;text-align:center}
+.yao .bar{height:6px;border-radius:3px;background:#E7E2D6;margin-bottom:4px;position:relative;overflow:hidden}
+.yao .bar i{position:absolute;left:0;top:0;bottom:0;background:#B9AE97;border-radius:3px}
+.yao .y.weak .bar i{background:var(--red)}
+.yao .y.weak .lbl{color:var(--red);font-weight:700}
+.yao .lbl{font-size:9.5px;color:var(--dim);font-family:var(--mono)}
+.card .src{font-family:var(--mono);font-size:10.5px;color:var(--dim);word-break:break-all}
+.card .src a{color:var(--dim)}
+.note{margin-top:28px;border-left:3px solid var(--gold);background:#FFFDF6;padding:14px 18px;font-size:13px;color:#4A443A;border-radius:0 10px 10px 0}
+.note b{color:var(--ink)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="seal">逆</span><b>程序员逆天卦沙盘</b><span>DEADLAB</span></a>
+    <a class="back" href="index.html">← 回到沙盘</a>
+  </div>
+
+  <section class="hero">
+    <div class="k">POST-MORTEMS / 尸检报告</div>
+    <h1>十个已经死掉的项目</h1>
+    <p>别人的结局，是你的输入。十条命，四条死在钱上，三条死在没人要——真正的死法，其实只有两种。</p>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>关于这些评分。</b>六爻是<b>事后复盘</b>打的，不是当时的预测——真在当时预测，没人能全对。
+    但它能回答一个更有用的问题：<b>如果当时有人按这六条打分，会不会提前看见？</b><br>
+    数字与日期来自公开报道，链接在每张卡片底部，你可以自己核。
+  </div>
+
+  <footer>
+    <div><a href="index.html">沙盘</a><a href="cases.html">案例</a><a href="ledger.html">账本</a><a href="pricing.html">定价</a></div>
+    <span>不是预测，是压力测试。</span>
+  </footer>
+</div>
+
+<script>
+var CASES = [
+  {
+    name: 'MoviePass', yr: '2011–2019', cause: 'cost',
+    why: '把月费砍到 9.95 美元看无限场电影，用户冲到 300 万，每卖一张票倒贴十几美元。',
+    lesson: '增长最快的时候亏得最快。单位经济为负时，「规模化」只是把窟窿放大 300 万倍。',
+    yao: {need:3, cap:1, econ:0, dist:3, dep:0, stam:0},
+    src: 'https://en.wikipedia.org/wiki/MoviePass'
+  },
+  {
+    name: 'Everpix', yr: '2013 · 2 年', cause: 'cost',
+    why: '被媒体称为「世界上最好的照片应用」，用户真心喜欢，团队 7 个人，4000 万张照片——然后付不起 AWS 账单。',
+    lesson: 'AWS 账单约 3.5 万美元一个月。产品越好，存的东西越多，成本越像雪球。喜欢不等于愿意付钱。',
+    yao: {need:3, cap:3, econ:1, dist:0, dep:1, stam:1},
+    src: 'https://www.theverge.com/2013/11/5/5039216/everpix-life-and-death-inside-the-worlds-best-photo-startup'
+  },
+  {
+    name: 'Secret', yr: '2014–2015 · 16 个月', cause: 'trust',
+    why: '匿名爆料应用，融资约 3500 万美元，硅谷人人都在用，16 个月后关停并把钱退给投资人。',
+    lesson: '匿名带来增长，也带来霸凌和谣言。它死于信任崩塌，不是死于没有用户——「用的人越多，越不能看」。',
+    yao: {need:1, cap:2, econ:2, dist:3, dep:2, stam:2},
+    src: 'https://www.rte.ie/news/business/2015/0430/697845-100m-secret-app-shut-down-by-founders/'
+  },
+  {
+    name: '子弹短信', yr: '2018 · 半年', cause: 'demo',
+    why: '上线 7 天下载破百万，罗永浩站台。两个月后日活只剩十几万，团队自己承认「留存很差」。',
+    lesson: '爆红不是需求，是好奇心。基础功能不完善时，来得越快，走得越快——高峰就是天花板。',
+    yao: {need:1, cap:1, econ:1, dist:3, dep:0, stam:1},
+    src: 'https://www.jiemian.com/article/2985608.html'
+  },
+  {
+    name: '熊猫直播', yr: '2015–2019', cause: 'cost',
+    why: '王思聪的平台，22 个月没有新资金进来。带宽和主播工资是刚性的，收入不是。',
+    lesson: '内容平台的成本随规模线性上涨，收入却要等规模到位。中间那段缺口，就是死因。',
+    yao: {need:2, cap:2, econ:0, dist:2, dep:1, stam:1},
+    src: 'https://www.sohu.com/a/299834098_115362'
+  },
+  {
+    name: 'Color Labs', yr: '2011–2012 · 1 年', cause: 'demo',
+    why: '还没上线就拿到 4100 万美元，号称「重新定义社交」。上线后没人搞得懂它是干什么的。',
+    lesson: '最贵的失败不是做不出来，是做出来了但没人需要。融资额和需求无关。',
+    yao: {need:0, cap:2, econ:1, dist:1, dep:2, stam:1},
+    src: 'https://en.wikipedia.org/wiki/Color_Labs'
+  },
+  {
+    name: 'Yik Yak', yr: '2013–2017', cause: 'trust',
+    why: '匿名校园论坛，一度是美国大学生装机必备，2017 年以约 100 万美元被收购后关停。',
+    lesson: '和 Secret 同一种死法：匿名社区的增长曲线，和校园霸凌的新闻曲线是同一条。',
+    yao: {need:1, cap:2, econ:2, dist:3, dep:2, stam:1},
+    src: 'https://en.wikipedia.org/wiki/Yik_Yak'
+  },
+  {
+    name: 'ofo 小黄车', yr: '2014–2018', cause: 'cost',
+    why: '两年铺满全国，然后押金退不出来。车是资产，也是负债——每多一辆，运维成本就多一份。',
+    lesson: '规模不是护城河，是账单。当单位经济为负时，扩张只是加速死亡。',
+    yao: {need:2, cap:1, econ:0, dist:3, dep:0, stam:1},
+    src: 'https://en.wikipedia.org/wiki/Ofo'
+  },
+  {
+    name: '悟空单车', yr: '2017 · 5 个月', cause: 'dep',
+    why: '重庆的共享单车，运营五个月退出，创始人说九成车找不回来。',
+    lesson: '第一个死的共享单车，死因不是竞争，是「东西丢了就没了」——重资产模式里，损耗率就是命门。',
+    yao: {need:2, cap:0, econ:0, dist:1, dep:0, stam:0},
+    src: 'https://zh.wikipedia.org/wiki/悟空单车'
+  },
+  {
+    name: 'Google Glass', yr: '2013–2015', cause: 'demo',
+    why: 'Google 做的，技术领先，1500 美元一副。两年后停止消费者版本。',
+    lesson: '技术能力拉满，也救不了「戴上去有点怪」。社会接受度是需求的一部分，不是体验问题。',
+    yao: {need:0, cap:2, econ:1, dist:1, dep:1, stam:2},
+    src: 'https://en.wikipedia.org/wiki/Google_Glass'
+  }
+];
+
+var CAUSE_NAME = { demo:'需求', trust:'信任', cost:'经济', dist:'分发', dep:'依赖', burn:'续航' };
+var YAO = [['need','需求'],['cap','能力'],['econ','经济'],['dist','分发'],['dep','依赖'],['stam','续航']];
+var filter = 'all';
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+function renderTabs(){
+  var counts = {};
+  CASES.forEach(function(c){ counts[c.cause] = (counts[c.cause] || 0) + 1; });
+  var html = '<button data-f="all" class="' + (filter === 'all' ? 'on' : '') + '">全部 ' + CASES.length + '</button>';
+  Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; }).forEach(function(k){
+    html += '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + CAUSE_NAME[k] + ' ' + counts[k] + '</button>';
+  });
+  document.getElementById('tabs').innerHTML = html;
+}
+
+function render(){
+  var list = CASES.filter(function(c){ return filter === 'all' || c.cause === filter; });
+  document.getElementById('grid').innerHTML = list.map(function(c){
+    var bars = YAO.map(function(y){
+      var v = c.yao[y[0]] || 0;
+      var weak = v <= 1;
+      return '<div class="y' + (weak ? ' weak' : '') + '">' +
+        '<div class="bar"><i style="width:' + (v / 3 * 100) + '%"></i></div>' +
+        '<div class="lbl">' + y[1] + '</div></div>';
+    }).join('');
+    return '<div class="card">' +
+      '<div class="hd"><div><div class="name">' + esc(c.name) + '</div><div class="yr">' + esc(c.yr) + '</div></div>' +
+      '<span class="cause">' + CAUSE_NAME[c.cause] + '</span></div>' +
+      '<div class="why">' + esc(c.why) + '</div>' +
+      '<div class="yao">' + bars + '</div>' +
+      '<div class="lesson"><b>教训：</b>' + esc(c.lesson) + '</div>' +
+      '<div class="src">来源：<a href="' + esc(c.src) + '" target="_blank" rel="noopener">' + esc(c.src.replace(/^https?:\/\//, '')) + '</a></div>' +
+      '</div>';
+  }).join('');
+}
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-f]');
+  if (!b) return;
+  filter = b.dataset.f;
+  renderTabs();
+  render();
+});
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
