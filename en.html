@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEADLAB — Predict how your project dies</title>
+<meta name="description" content="A pre-mortem sandbox for builders: 6 variables, 5,000 Monte Carlo runs, 24 months. Find out how your project dies before you spend a year building it.">
+<meta property="og:title" content="DEADLAB — Predict how your project dies">
+<meta property="og:description" content="5,000 Monte Carlo runs over 24 months. It tells you how it dies, when, and which variable would change the outcome.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --ink:#14161A; --paper:#F6F3EA; --dim:#6B6459; --line:rgba(20,22,26,.14);
+  --red:#C3272B; --gold:#B8935A; --green:#2A7553;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background-image:radial-gradient(rgba(20,22,26,.035) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.seal{width:30px;height:30px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:5px;font-family:var(--serif);font-size:17px}
+.brand b{font-family:var(--serif);font-size:17px;letter-spacing:.02em}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em}
+.nav a{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:7px;margin-left:8px;background:#fff}
+.hero{padding:56px 0 10px}
+.hero .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red)}
+.hero h1{font-family:var(--serif);font-size:58px;line-height:1.1;margin:14px 0 16px;letter-spacing:-.01em}
+.hero p{font-size:17px;color:#3A3428;max-width:640px;margin:0}
+.hero .sub{color:var(--dim);font-size:14.5px;margin-top:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:26px;box-shadow:0 10px 30px rgba(20,22,26,.05)}
+.row{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(20,22,26,.06)}
+.row:last-of-type{border-bottom:0}
+.row .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#FAF8F3;color:var(--dim);border-radius:7px;padding:7px 11px;font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.run{margin-top:18px;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:14px;width:100%;font-size:15px;font-weight:700;cursor:pointer}
+.result{margin-top:22px;border-top:1px dashed var(--line);padding-top:20px;display:none}
+.result.on{display:block}
+.big{font-family:var(--mono);font-size:64px;line-height:1;color:var(--red);letter-spacing:-.04em}
+.big small{font-family:var(--sans);font-size:13px;color:var(--dim);letter-spacing:0;margin-left:10px}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--dim)}
+.stat b{color:var(--ink)}
+.causes{margin-top:16px}
+.cause{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.cause .nm{width:210px;color:#3A3428}
+.cause .tr{flex:1;height:8px;background:#EDE8DC;border-radius:4px;overflow:hidden}
+.cause .tr i{display:block;height:100%;background:var(--red)}
+.cause .pc{font-family:var(--mono);font-size:12px;color:var(--dim);width:44px;text-align:right}
+.lever{margin-top:16px;border-left:3px solid var(--gold);background:#FFFDF6;padding:12px 16px;font-size:13.5px;border-radius:0 8px 8px 0}
+h2.s{font-family:var(--serif);font-size:30px;margin:56px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:820px){.cards{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:8px}.hero h1{font-size:40px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.card .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.card .v{font-family:var(--mono);font-size:30px;color:var(--red);margin:6px 0}
+.card .d{font-size:12.5px;color:var(--dim)}
+.card a{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--line)}
+.deadlist{margin-top:8px}
+.dl{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.dl .n{font-family:var(--serif);font-size:17px;min-width:170px}
+.dl .y{font-family:var(--mono);font-size:11px;color:var(--dim);min-width:90px}
+.dl .c{font-family:var(--mono);font-size:10px;padding:2px 8px;border:1px solid rgba(195,39,43,.3);color:var(--red);border-radius:999px}
+.dl .w{color:var(--dim);font-size:13px;flex:1;min-width:240px}
+.self{margin-top:26px;background:#14161A;color:#F6F3EA;border-radius:16px;padding:28px 30px}
+.self .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:#D8383F}
+.self .n{font-family:var(--mono);font-size:72px;line-height:1;margin:10px 0;color:#D8383F}
+.self p{margin:0;color:#B9B2A4;font-size:14px}
+.form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin-bottom:6px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;font-family:var(--sans);background:#FAF8F3;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:13px;width:100%;font-size:14px;font-weight:700;cursor:pointer}
+.err{color:var(--red);font-size:12.5px;margin-top:8px;min-height:18px}
+.okbox{display:none;text-align:center;padding:10px}
+.okbox .t{font-family:var(--serif);font-size:24px;margin-bottom:6px}
+.okbox a.pay{display:inline-block;margin-top:12px;background:#0070BA;color:#fff;text-decoration:none;border-radius:9px;padding:12px 20px;font-weight:700;font-size:14px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="en.html"><span class="seal">逆</span><b>DEADLAB</b><span>PRE-MORTEM SANDBOX</span></a>
+    <div class="nav">
+      <a href="index.html">中文</a>
+      <a href="#try">Try it</a>
+      <a href="#diagnosis">Diagnosis</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="k">PRE-MORTEM · 5,000 RUNS · 24 MONTHS</div>
+    <h1>Every AI writes your plan.<br>We kill it first.</h1>
+    <p>Rate your project on six variables. We simulate 24 months, five thousand times, and tell you <b>how it dies, when, and which single variable would change the outcome.</b></p>
+    <p class="sub">No sign-up. No “98% success rate”. Absolute numbers are a guess — the ranking is the point.</p>
+  </section>
+
+  <div class="panel" id="try">
+    <div id="rows"></div>
+    <button class="run" id="runBtn">Run 5,000 simulations →</button>
+
+    <div class="result" id="result">
+      <div class="big"><span id="s12">—</span><small>survive 12 months</small></div>
+      <div class="stat">
+        <span>Median death: <b id="median">—</b></span>
+        <span>Dead by month 24: <b id="outcome">—</b></span>
+      </div>
+      <div class="causes" id="causes"></div>
+      <div class="lever" id="lever"></div>
+    </div>
+  </div>
+
+  <div class="self">
+    <div class="k">WE RAN IT ON OURSELVES</div>
+    <div class="n">28%</div>
+    <p>Survival at 12 months. Median death: month 7. Top cause: “nobody needs it” — 37% of runs.<br>That is why this page sells a human, not a dashboard.</p>
+  </div>
+
+  <h2 class="s">Ten products that already died</h2>
+  <div class="deadlist" id="deadlist"></div>
+
+  <h2 class="s" id="diagnosis">If you want a human to check your inputs</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="k">FREE</div>
+      <div class="v">$0</div>
+      <div class="d">The sandbox above. Six variables, 5,000 runs, one lever.</div>
+      <a href="#try">Run it again</a>
+    </div>
+    <div class="card">
+      <div class="k">DIAGNOSIS · 90 MIN</div>
+      <div class="v">$28</div>
+      <div class="d">1:1 session. We fill the six variables together — with evidence, not vibes. Written report in 48h, follow-up in 90 days.</div>
+      <a href="#book">Book a session</a>
+    </div>
+    <div class="card">
+      <div class="k">WORKSHOP · TEAM</div>
+      <div class="v">$280</div>
+      <div class="d">3–6 people, 2 hours, with the disagreement map. For teams that can’t agree.</div>
+      <a href="mailto:yepinggu6@gmail.com?subject=DEADLAB%20workshop">Email us</a>
+    </div>
+  </div>
+
+  <div class="form" id="book">
+    <div class="okbox" id="okbox">
+      <div class="t">Slot requested.</div>
+      <p style="color:var(--dim);font-size:13px;margin:0">Pay below and I’ll reply within 24h to schedule.</p>
+      <a class="pay" href="https://paypal.me/pinggu80/28USD" target="_blank" rel="noopener">Pay $28 with PayPal →</a>
+    </div>
+    <div id="formCard">
+      <div class="field"><label>Name</label><input id="f-name" type="text" maxlength="60" placeholder="Your name"></div>
+      <div class="field"><label>Email *</label><input id="f-contact" type="text" maxlength="120" placeholder="you@example.com"></div>
+      <div class="field"><label>What are you building? *</label><textarea id="f-project" maxlength="500" placeholder="Who it's for, what it does, where you are now, how you charge."></textarea></div>
+      <div class="field"><label>Where are you?</label>
+        <select id="f-stage">
+          <option value="idea">Idea stage</option>
+          <option value="building">Building</option>
+          <option value="launched">Launched, low traction</option>
+          <option value="failing">Burning time or money</option>
+        </select>
+      </div>
+      <button class="btn" id="bookBtn">Request a slot →</button>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+
+  <h2 class="s">Straight answers</h2>
+  <p><b>Is this a horoscope?</b> No. It’s a pre-mortem with numbers, and it’s explicit about uncertainty. Mark a variable “not sure” and you get a range, not a point.</p>
+  <p><b>Can it predict my project?</b> It predicts the <i>shape</i> of failure, not the date. If you need certainty, this will annoy you.</p>
+  <p><b>Why $28?</b> Because a wrong build costs three months. The session is priced to make you show up, not to make me rich.</p>
+
+  <footer>
+    <div><a href="index.html">中文版</a><a href="dead.html">Post-mortems</a><a href="ledger.html">Calibration ledger</a></div>
+    <span>Not a prediction. A stress test.</span>
+  </footer>
+</div>
+
+<script src="engine.js?lang=en"></script>
+<script>
+(function(){
+  var YAO = [
+    {k:'need', label:'Demand',    opts:['No one asks','Some ask','People pay','Sold out']},
+    {k:'cap',  label:'Execution', opts:['Cannot build','Buggy','Reliable','Best in class']},
+    {k:'econ', label:'Economics', opts:['Loses money','Break-even','Margin','Very profitable']},
+    {k:'dist', label:'Distribution', opts:['No channel','A few friends','Steady traffic','Grows itself']},
+    {k:'dep',  label:'Dependency', opts:['Fully dependent','Single vendor','Has alternatives','Independent']},
+    {k:'stam', label:'Runway',    opts:['Weeks','~6 months','2 years','Indefinite']}
+  ];
+  var CAUSE_EN = {demo:'Demand', trust:'Trust', cost:'Economics', dist:'Distribution', dep:'Dependency', burn:'Runway'};
+  var YAO_EN = {}; YAO.forEach(function(y){ YAO_EN[y.k] = y.label; });
+  var lv = {}; YAO.forEach(function(y){ lv[y.k] = 2; });
+
+  var rows = document.getElementById('rows');
+  rows.innerHTML = YAO.map(function(y){
+    return '<div class="row"><div class="lbl">' + y.label + '</div><div class="seg" data-k="' + y.k + '">' +
+      y.opts.map(function(t, i){ return '<button data-v="' + i + '" class="' + (i === 2 ? 'on' : '') + '">' + t + '</button>'; }).join('') +
+      '</div></div>';
+  }).join('');
+
+  rows.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-v]');
+    if (!b) return;
+    var seg = b.parentNode, k = seg.dataset.k;
+    lv[k] = Number(b.dataset.v);
+    seg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+  });
+
+  var D = window.DEADLAB;
+
+  document.getElementById('runBtn').addEventListener('click', function(){
+    var res = D.runSim(lv, 5000, 20261210);
+    document.getElementById('result').classList.add('on');
+    document.getElementById('s12').textContent = Math.round(res.s[12] * 100) + '%';
+    document.getElementById('median').textContent = res.median >= 24 ? 'survives 24 months' : 'month ' + res.median;
+    document.getElementById('outcome').textContent = Math.round((1 - res.survivors / res.N) * 100) + '% of runs';
+
+    var top = Object.keys(res.causeShare).map(function(k){ return [k, res.causeShare[k]]; })
+      .sort(function(a, b){ return b[1] - a[1]; }).slice(0, 4);
+    document.getElementById('causes').innerHTML = top.map(function(t){
+      return '<div class="cause"><span class="nm">' + CAUSE_EN[t[0]] + '</span>' +
+        '<span class="tr"><i style="width:' + (t[1] * 100) + '%"></i></span>' +
+        '<span class="pc">' + Math.round(t[1] * 100) + '%</span></div>';
+    }).join('');
+
+    var best = null;
+    YAO.forEach(function(y){
+      if (lv[y.k] >= 3) return;
+      var hi = Object.assign({}, lv); hi[y.k] = lv[y.k] + 1;
+      var r = D.runSim(hi, 2500, 7);
+      var d = r.s[12] - res.s[12];
+      if (!best || d > best.d) best = {k: y.k, d: d, s: r.s[12]};
+    });
+    document.getElementById('lever').innerHTML = best
+      ? 'One variable would move the most: <b>' + YAO_EN[best.k] + '</b> +1 → ' +
+        Math.round(res.s[12] * 100) + '% becomes <b>' + Math.round(best.s * 100) + '%</b>.'
+      : 'Every variable is already maxed. Execution is no longer your problem.';
+  });
+
+  var DEAD = [
+    ['MoviePass','2011–2019','Economics','$9.95/month for unlimited cinema tickets. Growth made the loss bigger.'],
+    ['Everpix','2013','Economics','The best photo app of its time. Could not pay the AWS bill.'],
+    ['Secret','2014–2015','Trust','Anonymity produced growth, then bullying, then a shutdown.'],
+    ['Bullet Messenger','2018','Demand','A million downloads in a week, gone in two months.'],
+    ['Panda TV','2015–2019','Economics','Bandwidth and streamer payouts are fixed; revenue is not.'],
+    ['Color Labs','2011–2012','Demand','$41M raised before launch. Nobody understood what it was for.'],
+    ['Yik Yak','2013–2017','Trust','Anonymous campus forum; the abuse scaled with the users.'],
+    ['ofo','2014–2018','Economics','Two years of expansion, then deposits could not be refunded.'],
+    ['Wukong Bike','2017','Dependency','Five months. Ninety percent of the bikes were never found.'],
+    ['Google Glass','2013–2015','Demand','The technology worked. Wearing it did not.']
+  ];
+  document.getElementById('deadlist').innerHTML = DEAD.map(function(d){
+    return '<div class="dl"><span class="n">' + d[0] + '</span><span class="y">' + d[1] + '</span>' +
+      '<span class="c">' + d[2] + '</span><span class="w">' + d[3] + '</span></div>';
+  }).join('');
+
+  var API = 'https://deadlab-sandbox.yepinggu6.workers.dev';
+  function deviceId(){
+    try{
+      var d = localStorage.getItem('dl_device_id');
+      if(!d){ d = 'd_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); localStorage.setItem('dl_device_id', d); }
+      return d;
+    }catch(e){ return 'anon'; }
+  }
+  document.getElementById('bookBtn').addEventListener('click', function(){    var err = document.getElementById('err'), btn = this;
+    err.textContent = '';
+    var project = document.getElementById('f-project').value.trim();
+    var contact = document.getElementById('f-contact').value.trim();
+    if (project.length < 10) { err.textContent = 'Tell me what you are building (at least 10 characters).'; return; }
+    if (contact.length < 3) { err.textContent = 'An email is required.'; return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch(API + '/api/diagnose/request', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: document.getElementById('f-name').value.trim(),
+        contact: contact, project: project,
+        stage: document.getElementById('f-stage').value,
+        source: 'en', device_id: deviceId()
+      })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (j && j.ok) {
+        document.getElementById('formCard').style.display = 'none';
+        document.getElementById('okbox').style.display = 'block';
+      } else {
+        err.textContent = (j && j.error) || 'Something went wrong.';
+      }
+    }).catch(function(){ err.textContent = 'Network error. Email yepinggu6@gmail.com instead.'; })
+      .finally(function(){ btn.disabled = false; btn.textContent = 'Request a slot →'; });
+  });
+  if (location.search.indexOf('run') >= 0) {
+    setTimeout(function(){ document.getElementById('runBtn').click(); }, 200);
+  }
+})();
+</script>
+</body>
+</html>

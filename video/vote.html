@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEADLAB vote</title>
+<style>
+:root{
+  --ink:#0E0F12; --paper:#F5F0E4; --dim:#9A9384; --red:#D8383F; --gold:#C9A227;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink);color:var(--paper)}
+.slide{width:1080px;height:1920px;display:none;position:relative;padding:110px 90px;flex-direction:column;justify-content:center}
+.slide.on{display:flex}
+.watermark{position:absolute;top:70px;left:90px;font-family:var(--mono);font-size:26px;letter-spacing:.34em;color:rgba(245,240,228,.45)}
+.seal{position:absolute;right:90px;bottom:80px;font-family:var(--mono);font-size:24px;letter-spacing:.28em;color:rgba(245,240,228,.3)}
+.kicker{font-family:var(--mono);font-size:30px;letter-spacing:.22em;color:var(--red);margin-bottom:44px}
+.h1{font-family:var(--serif);font-size:96px;line-height:1.16;letter-spacing:-.01em}
+.h2{font-family:var(--serif);font-size:76px;line-height:1.2}
+.big{font-family:var(--mono);font-size:300px;line-height:.86;letter-spacing:-.06em;color:var(--red)}
+.sub{font-size:40px;line-height:1.55;color:var(--dim);margin-top:52px}
+.rule{width:120px;height:3px;background:var(--red);margin:54px 0}
+.ab{margin-top:30px}
+.ab .row{display:flex;gap:36px;align-items:baseline;padding:34px 0;border-bottom:1px solid rgba(245,240,228,.16)}
+.ab .ltr{font-family:var(--mono);font-size:64px;color:var(--red);width:80px;flex:0 0 80px}
+.ab .txt{font-family:var(--serif);font-size:58px;line-height:1.3}
+.small{font-family:var(--mono);font-size:28px;letter-spacing:.12em;color:rgba(245,240,228,.5);margin-top:60px}
+.cta{margin-top:64px;display:inline-block;border:2px solid var(--paper);border-radius:14px;padding:28px 40px;font-family:var(--mono);font-size:36px;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="slide" id="s1">
+  <div class="watermark">DEADLAB</div>
+  <div class="kicker">PRE-MORTEM</div>
+  <div class="h1">We built a tool that predicts<br>how your project dies.</div>
+  <div class="rule"></div>
+  <div class="sub">Then we ran it on itself.</div>
+  <div class="seal">SMALL TOOL. BIG MOUTH.</div>
+</div>
+
+<div class="slide" id="s2">
+  <div class="watermark">DEADLAB</div>
+  <div class="kicker">THE ANSWER</div>
+  <div class="big">28%</div>
+  <div class="sub">survival at 12 months.<br>Median death: <b style="color:#F5F0E4">month 7</b>.<br>Cause: <b style="color:#D8383F">nobody needs it</b> — 37%.</div>
+  <div class="small">5,000 MONTE CARLO RUNS · 6 VARIABLES</div>
+  <div class="seal">IT PREDICTED OUR OWN DEATH</div>
+</div>
+
+<div class="slide" id="s3">
+  <div class="watermark">DEADLAB</div>
+  <div class="kicker">SO WE CHANGED THE PRODUCT</div>
+  <div class="h2">A chart is not<br>a decision.</div>
+  <div class="rule"></div>
+  <div class="sub">Now we sell <b style="color:#F5F0E4">90 minutes with a human</b>,<br>not another dashboard.</div>
+  <div class="seal">¥199 / ONE SESSION</div>
+</div>
+
+<div class="slide" id="s4">
+  <div class="watermark">DEADLAB</div>
+  <div class="kicker">HERE IS THE HONEST QUESTION</div>
+  <div class="h2" style="font-size:66px">Is this a real product<br>or a smart toy?</div>
+  <div class="ab">
+    <div class="row"><span class="ltr">A</span><span class="txt">Someone will actually<br>pay for this.</span></div>
+    <div class="row"><span class="ltr">B</span><span class="txt">Nobody needs it.<br>It is just fun to click.</span></div>
+  </div>
+  <div class="seal">BE BRUTAL</div>
+</div>
+
+<div class="slide" id="s5">
+  <div class="watermark">DEADLAB</div>
+  <div class="kicker">YOUR CALL</div>
+  <div class="h1">Vote <span style="color:#D8383F">A</span> or <span style="color:#D8383F">B</span>.</div>
+  <div class="rule"></div>
+  <div class="sub">Then go run it on your own project.</div>
+  <div class="cta">pingguye.cn/deadlab</div>
+  <div class="seal">DEADLAB · PRE-MORTEM SANDBOX</div>
+</div>
+
+<script>
+var s = new URLSearchParams(location.search).get('s') || '1';
+document.getElementById('s' + s).classList.add('on');
+</script>
+</body>
+</html>
