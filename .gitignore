@@ -11,3 +11,4 @@ _mock-api.js
 mock-events.json
 .secrets.json
 .secrets.local.txt
+.wrangler/
