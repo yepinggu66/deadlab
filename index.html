@@ -911,7 +911,7 @@ footer .footer-seal {
       <a class="cases-link" href="diagnose.html">诊断</a>
       <a class="cases-link" href="ledger.html">账本</a>
       <a class="cases-link" href="en.html">🌐 EN</a>
-      <span class="license-badge free" id="licenseBadge" title="点击查看授权与升级" onclick="openPaywallModal()" style="cursor:pointer">免费试看版</span>
+      <span class="license-badge pro" id="licenseBadge" title="全功能 100% 免费开放" onclick="document.getElementById('leadMagnetBanner')?.scrollIntoView({behavior:'smooth'})" style="cursor:pointer">全功能免费版</span>
       <div class="tag">PRE-MORTEM · v2.0</div>
     </div>
   </div>
@@ -1250,6 +1250,34 @@ footer .footer-seal {
     <div class="daily" id="daily"></div>
   </section>
 
+  <!-- 主项目导流横幅（免费工具 → 核心商业产品） -->
+  <section id="leadMagnetBanner" style="margin:36px 0 18px;padding:24px 26px;border-radius:14px;border:1px solid rgba(158,42,43,.22);background:linear-gradient(135deg,rgba(250,248,243,.96),rgba(244,238,225,.92));box-shadow:0 8px 28px rgba(26,28,33,.06)">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9E2A2B;background:rgba(158,42,43,.09);padding:3px 9px;border-radius:999px;margin-bottom:6px">FREE OPEN TOOL · 全功能已免费开放</span>
+        <h3 style="margin:0;font-size:18px;color:#1A1C21;line-height:1.35">算完项目生死，下一步该把真产品安全上线</h3>
+        <p style="margin:4px 0 0;font-size:13px;color:#5A606E">逆天卦沙盘现已 100% 免费使用（无需付费解锁）。如果你的项目准备上线或需要实战风控工具，欢迎体验我的主线产品：</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+      <a href="https://launchguard-production-e3a01252.up.railway.app" target="_blank" rel="noopener" style="display:block;text-decoration:none;padding:16px 18px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(26,28,33,.12);transition:transform .15s,border-color .15s" onmouseover="this.style.borderColor='#9E2A2B';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(26,28,33,.12)';this.style.transform='none'">
+        <div style="font-size:11px;font-weight:700;color:#9E2A2B;margin-bottom:4px">🛡️ 主推服务 · $29 / 仓库</div>
+        <div style="font-size:15px;font-weight:700;color:#1A1C21;margin-bottom:6px">Launch Guard Audit · 上线安全审计</div>
+        <div style="font-size:12.5px;color:#5A606E;line-height:1.55">针对独立开发与 AI 项目的代码安全、支付/鉴权漏洞与稳定性人工复核审计，24 小时内交付修复 PR →</div>
+      </a>
+      <a href="https://pingguye.cn/crisis/" target="_blank" rel="noopener" style="display:block;text-decoration:none;padding:16px 18px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(26,28,33,.12);transition:transform .15s,border-color .15s" onmouseover="this.style.borderColor='#9E2A2B';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(26,28,33,.12)';this.style.transform='none'">
+        <div style="font-size:11px;font-weight:700;color:#2B5876;margin-bottom:4px">⚡ 实战系统 · 企业风控</div>
+        <div style="font-size:15px;font-weight:700;color:#1A1C21;margin-bottom:6px">微雨 · 危机预演系统</div>
+        <div style="font-size:12.5px;color:#5A606E;line-height:1.55">面向企业与品牌团队的舆情与经营风险推演沙盘，提前演练危机发酵路径与应对剧本 →</div>
+      </a>
+      <a href="https://x.com/PingguYe" target="_blank" rel="noopener" style="display:block;text-decoration:none;padding:16px 18px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(26,28,33,.12);transition:transform .15s,border-color .15s" onmouseover="this.style.borderColor='#9E2A2B';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='rgba(26,28,33,.12)';this.style.transform='none'">
+        <div style="font-size:11px;font-weight:700;color:#4B5563;margin-bottom:4px">💬 关注作者 · Build in Public</div>
+        <div style="font-size:15px;font-weight:700;color:#1A1C21;margin-bottom:6px">X (@PingguYe) / 定制合作</div>
+        <div style="font-size:12.5px;color:#5A606E;line-height:1.55">持续分享独立产品实测数据与复盘，有项目诊断或工程合作欢迎在 X 私信或邮件联系 →</div>
+      </a>
+    </div>
+  </section>
+
   <footer>
     <div>
       <div class="footer-brand">
@@ -1530,31 +1558,17 @@ function selectPlan(plan){
   if (lab) lab.textContent = m.label;
 }
 function updateLicenseStateUI() {
-  const isPro = DEADLAB_LICENSE.isLicensed();
-  const pass = DEADLAB_LICENSE.isReportPass ? DEADLAB_LICENSE.isReportPass() : false;
-  const lic = DEADLAB_LICENSE.getLicense ? DEADLAB_LICENSE.getLicense() : null;
+  // 全功能 100% 免费开放（作为引流工具，移除首页付费遮罩）
   const badge = $("licenseBadge");
   const overlay = $("paywallOverlay");
 
   if (badge) {
-    if (isPro) {
-      badge.textContent = (lic && lic.tier === "annual") ? "年度会员" : "商业版已激活";
-      badge.className = "license-badge pro";
-    } else if (pass) {
-      badge.textContent = "单次报告 · 剩 " + DEADLAB_LICENSE.reportPassLeftDays() + " 天";
-      badge.className = "license-badge pro";
-    } else {
-      badge.textContent = "免费试看版";
-      badge.className = "license-badge free";
-    }
+    badge.textContent = "全功能免费版";
+    badge.className = "license-badge pro";
   }
 
   if (overlay) {
-    if (isPro || pass) {
-      overlay.classList.add("hidden");
-    } else {
-      overlay.classList.remove("hidden");
-    }
+    overlay.classList.add("hidden");
   }
 }
 
